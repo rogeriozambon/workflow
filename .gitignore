@@ -1,0 +1,11 @@
+# Left behind when /workflow runs inside this repository
+.artifacts/
+.claude/worktrees/
+.claude/settings.local.json
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
