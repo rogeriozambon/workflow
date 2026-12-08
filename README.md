@@ -1,0 +1,86 @@
+# workflow
+
+Claude Code skills that take a software change from a topic to a draft merge request. The engineer plans and decides; the agent isolates the work, builds each ticket test-first, reviews and validates it, and publishes only what an independent score allows.
+
+## How it works
+
+`/workflow <topic>` runs four phases:
+
+1. **Isolate.** The run gets its own git worktree and an `agent/<task>` branch, so parallel tasks never mix.
+2. **Plan, with you.** `grill-with-docs` interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: which seams to test at. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
+3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, inline or in parallel subagents. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`.
+4. **Close, on its own.** `git-sync` rebases the branch, `code-validate` checks the whole branch, and an independent evaluator subagent scores the run. The score picks the action:
+
+| Score | Action |
+|---|---|
+| spec adherence, objective, or risk fails | commits only |
+| those three pass, code standards fails | commits + push |
+| all four pass | commits + push + draft MR/PR |
+
+The four criteria, defined once in `implement-spec`:
+
+- **Spec adherence**: every acceptance criterion met, nothing out of scope, no open contradiction with the spec.
+- **Objective**: the spec's problem solved end to end; the build and the tests pass, and the evidence shows the behaviour.
+- **Code standards**: the repo's documented standards and its lint hold; every standards finding is fixed or waived with a sound reason.
+- **Risk**: business and engineering risks are stated, none is open, and no waiver hides one.
+
+Review findings go through triage: a finding that touches any criterion gets fixed, a security finding is never waived, and a style finding may be waived with a written justification.
+
+Each run leaves one report, `.artifacts/<task>.md`, with the tickets, the evidence (exact commands and real output), the findings, the decisions the agent took, and the score.
+
+Merging, approving, marking a draft ready, force pushes, popping or dropping a stash, and removing a worktree stay with the engineer.
+
+## Skills
+
+| Phase | Skill | Role | Origin |
+|---|---|---|---|
+| Entry | `workflow` | runs the four phases | local |
+| Isolate | `git-worktree` | dedicated worktree and branch per task | local |
+| Plan | `grill-with-docs` | runs the interview with `grilling` and `domain-modeling` | Matt Pocock, fork |
+| Plan | `grilling` | asks one question at a time, each with a recommended answer | Matt Pocock, fork |
+| Plan | `domain-modeling` | writes `GLOSSARY.md` and ADRs | Matt Pocock, unchanged |
+| Plan | `to-spec` | writes the spec | Matt Pocock, fork |
+| Plan | `to-tickets` | splits the spec into tickets | Matt Pocock, fork |
+| Implement | `implement-spec` | runs the ticket graph; defines the four criteria | Matt Pocock, fork |
+| Implement | `tdd` | builds each ticket test-first at the agreed seams | Matt Pocock, fork |
+| Implement | `codebase-design` | seam and deep-module vocabulary that `tdd` consults | Matt Pocock, fork |
+| Implement | `code-review` | two-axis review per ticket: standards and spec | Matt Pocock, fork |
+| Implement, Close | `code-validate` | finds and runs the repo's build, tests, and lint; produces the evidence | local |
+| Implement | `git-commit` | one Conventional Commits commit per ticket | local |
+| Close | `git-sync` | rebase onto the default branch; push when the score allows | local |
+| Close | `git-pr` | draft MR/PR through `glab` or `gh` | local |
+| Writing | `unslop` | checks commit messages and the run report for AI tells | local |
+
+The forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`.
+
+## Install
+
+Copy the skills into your personal skills directory:
+
+```bash
+cp -r skills/* ~/.claude/skills/
+```
+
+This overwrites skills with the same names, so back up `~/.claude/skills` first. The skills must live in `~/.claude/skills/`: the workflow reads the criteria from `~/.claude/skills/implement-spec/SKILL.md`.
+
+Requirements:
+
+- Claude Code
+- git 2.30 or later
+- `glab` (GitLab) or `gh` (GitHub), signed in, to open merge requests or pull requests
+
+Then, inside a repository, run `/workflow <topic>`. Only you can start it: the skill is not model-invoked.
+
+## Extending
+
+To read a new kind of input, such as a GitLab issue or a Confluence page, create a skill whose description names that source. Before the grill, the workflow reads any external material the topic points to with the skill that handles that source. No other change is needed.
+
+Two rules keep the skills free of conflicts: each skill works on its own and never mentions the workflow, and when the workflow needs a different behaviour, the skill defines it as an option the workflow chooses.
+
+## Repository layout
+
+`skills/` holds one folder per skill, laid out as installed in `~/.claude/skills/`.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The skills derived from other projects keep their MIT notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
