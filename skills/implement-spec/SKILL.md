@@ -3,7 +3,7 @@ name: implement-spec
 description: "Implement the result of /to-spec and /to-tickets in code: run the tickets as a task graph, inline or in subagents, one reviewed and validated commit per ticket."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/implement-spec"
-  changes: "Local fork, formerly named implement. No issue tracker, draft PR, or merger subagent: tickets live in docs/specs/<slug>/ and integrate into the current branch by cherry-pick; model-invocable; inline or subagent by size; per-ticket review triaged by four criteria, code-validate before each commit, git-commit; blocked tickets, fix-forward and spec contradictions handled; subagents report back instead of writing files."
+  changes: "Local fork, formerly named implement. No issue tracker, draft PR, or merger subagent: tickets live in docs/specs/<slug>/ and integrate into the current branch by cherry-pick; model-invocable; inline or subagent by size; per-ticket review triaged by four criteria, code-validate before each commit, git-commit; blocked tickets, fix-forward and spec contradictions handled; subagents report back instead of writing files; subagent worktrees created with git when the harness doesn't create them."
 ---
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec. They live in `docs/specs/<slug>/` (`spec.md` and `tickets/`); if you weren't told which feature, ask.
@@ -25,7 +25,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 4. Run each frontier ticket through the **ticket unit** below, inline or in an **implementer subagent**, by size:
 
    - **Inline** for a ticket small enough to hold in one context and re-verify cheaply: typically a single file or a change of a few dozen lines. It commits straight onto the integration branch.
-   - **Subagent** when the ticket spans multiple files or modules, or when independent tickets should progress in parallel. Start it with a fresh context window, in its own worktree (`isolation: "worktree"`), in the background where possible. Its brief holds the absolute paths of the spec and its ticket, the integration branch and its tip commit, the validation commands, and a pointer to the Ticket unit and Criteria sections of this skill's `SKILL.md`.
+   - **Subagent** when the ticket spans multiple files or modules, or when independent tickets should progress in parallel. Give it its own worktree: when the harness creates one for a subagent (`isolation: "worktree"` in Claude Code), use that; otherwise create it from the integration branch's tip with `git worktree add <dir> -b <branch> <tip>`, in a directory outside the checkout or gitignored, and tell the subagent to work only inside it. Start it with a fresh context window, in the background where possible. Its brief holds the worktree's absolute path, the absolute paths of the spec and its ticket, the integration branch and its tip commit, the validation commands, and a pointer to the Ticket unit and Criteria sections of this skill's `SKILL.md`.
 
    Tickets that touch the same files run one after another. Small ones go to **one** implementer subagent, in dependency order: a fresh context per tiny ticket costs more than the ticket.
 

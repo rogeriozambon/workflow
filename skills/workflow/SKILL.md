@@ -22,9 +22,9 @@ The final reply states each item as done or missing. With an item missing, the r
 
 ## 1. Isolate
 
-Check `git worktree list` and the current branch. Keep a worktree already dedicated to this task; otherwise create one with `git-worktree` (worktrees directory `.claude/worktrees/`, branch prefix `agent/`) and move the session into it with `EnterWorktree` and `path`. Stay there for the whole run, planning included. The task name `git-worktree` picks names the worktree, the branch, and the run report.
+The worktrees directory is the harness's own, when it has one (`.claude/worktrees/` in Claude Code); otherwise `.worktrees/`. For `.artifacts/` and for the worktrees directory, when `git check-ignore -q <dir>` fails, add the directory to the repo's `.git/info/exclude`: the run report and the worktrees stay out of commits without touching `.gitignore`.
 
-When `git check-ignore -q .artifacts/` fails, add `.artifacts/` to the repo's `.git/info/exclude`: the run report stays out of commits without touching `.gitignore`.
+Check `git worktree list` and the current branch. Keep a worktree already dedicated to this task; otherwise create one with `git-worktree` (that worktrees directory, branch prefix `agent/`). Move the session into it with the harness's tool for that, when it has one (`EnterWorktree` with `path` in Claude Code); otherwise run every command from the worktree's path. Stay there for the whole run, planning included. The task name `git-worktree` picks names the worktree, the branch, and the run report.
 
 **No git.** When the repository has no `.git`, or the engineer says to skip isolation, skip the worktree, the commits, the rebase, and the publishing. Plan, implementation, and the run report still happen; where the report asks for a commit, write "no commit: no git".
 
@@ -49,7 +49,7 @@ When `implement-spec` reports:
 
 1. **Rebase** onto the remote's default branch with `git-sync`. On a conflict, stop and report.
 2. **Validate** the whole branch with `code-validate`.
-3. **Score** with an independent, read-only evaluator subagent. It applies the four criteria in the Criteria section of `~/.claude/skills/implement-spec/SKILL.md` to the whole run: it reads the spec, tickets, glossary, ADRs, the run report, the diff, and the commit history, and returns pass or fail per criterion, with evidence. It also audits every waiver: a justification that doesn't hold, or that hides a risk, fails the criterion of its finding.
+3. **Score** with an independent, read-only evaluator subagent. It applies the four criteria in the Criteria section of the `implement-spec` skill's `SKILL.md` (give it the absolute path where the harness installed that skill) to the whole run: it reads the spec, tickets, glossary, ADRs, the run report, the diff, and the commit history, and returns pass or fail per criterion, with evidence. It also audits every waiver: a justification that doesn't hold, or that hides a risk, fails the criterion of its finding.
 4. **Act** on the score:
 
    | Score | Action |

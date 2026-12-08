@@ -1,6 +1,6 @@
 # workflow
 
-Claude Code skills that take a software change from a topic to a draft merge request. The engineer plans and decides; the agent isolates the work, builds each ticket test-first, reviews and validates it, and publishes only what an independent score allows.
+Agent skills that take a software change from a topic to a draft merge request. The engineer plans and decides; the agent isolates the work, builds each ticket test-first, reviews and validates it, and publishes only what an independent score allows.
 
 ## How it works
 
@@ -55,17 +55,22 @@ The forks drop the upstream coupling to an issue tracker: specs and tickets live
 
 ## Install
 
-Copy the skills into your personal skills directory:
+Copy the skills into your harness's skills directory:
+
+| Harness | Skills directory |
+|---|---|
+| Claude Code | `~/.claude/skills/` |
+| Hermes Agent | `~/.hermes/skills/` |
 
 ```bash
-cp -r skills/* ~/.claude/skills/
+cp -r skills/* <skills-directory>/
 ```
 
-This overwrites skills with the same names, so back up `~/.claude/skills` first. The skills must live in `~/.claude/skills/`: the workflow reads the criteria from `~/.claude/skills/implement-spec/SKILL.md`.
+This overwrites skills with the same names, so back up the directory first.
 
 Requirements:
 
-- Claude Code
+- an agent harness that loads skills and runs subagents, such as Claude Code or Hermes Agent
 - git 2.30 or later
 - `glab` (GitLab) or `gh` (GitHub), signed in, to open merge requests or pull requests
 
@@ -79,7 +84,7 @@ Two rules keep the skills free of conflicts: each skill works on its own and nev
 
 ## Repository layout
 
-`skills/` holds one folder per skill, laid out as installed in `~/.claude/skills/`.
+`skills/` holds one folder per skill, laid out as installed in a harness's skills directory.
 
 ## License
 
