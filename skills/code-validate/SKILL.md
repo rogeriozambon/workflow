@@ -1,0 +1,39 @@
+---
+name: code-validate
+description: "Produce validation evidence for a change: discover how the repo verifies itself (build, tests, lint), run it, and prove each acceptance criterion with real output. Use before committing a ticket, before publishing a branch, or when asked to validate a change."
+---
+
+# Code Validate
+
+## 1. Discover
+
+Find how this repo verifies itself. Do it once per run and reuse the result:
+
+- **What must pass** comes from the CI configuration (`.gitlab-ci.yml`, `.github/workflows/`, or whatever the repo uses). Its jobs are what the team enforces.
+- **How to run it locally** comes from the repo's docs (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `README`) and its stack files (`Makefile`, `package.json`, `pyproject.toml`, `go.mod`, `pom.xml`, and the like).
+- With no CI and no docs, the stack files alone.
+
+Done when you hold the commands for the build, the tests, and lint, plus type checking where the repo has it, or know which of them the repo lacks.
+
+## 2. Run
+
+- **For a ticket**: the build, the tests relevant to the ticket, lint on its files, then each of its acceptance criteria.
+- **For a whole branch**: the build, the full test suite, lint, and the acceptance criteria of every ticket.
+
+Prove each acceptance criterion with the evidence that shows it: a test, with its name and result, or a command run against the change, with its real output.
+
+A step that needs an external service, a credential, or anything outside the worktree is described, marked "not executed", and given the reason. Every result comes from a real run.
+
+## 3. Report
+
+Reply with one table, and write no files:
+
+| Step | Command | Result |
+|---|---|---|
+| build | `<command>` | ok (exit 0) |
+| tests | `<command>` | 128 passed |
+| lint | `<command>` | ok |
+| criterion 1: <text> | `<test or command>` | <real output, trimmed> |
+| criterion 2: <text> | not executed | needs <service> |
+
+End with one line: all green, or what failed or wasn't executed.
