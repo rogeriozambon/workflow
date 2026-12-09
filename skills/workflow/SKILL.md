@@ -17,6 +17,7 @@ A run is complete only when all of these exist:
 - [ ] the ticket files written by `to-tickets`
 - [ ] the run report, `.artifacts/<task>.md`
 - [ ] (git only) one commit per ticket that changes code
+- [ ] the evidence of every ticket that changes code, in the run report: its `code-validate` table and (git only) its `code-review` summary line
 
 The final reply states each item as done or missing. With an item missing, the run is not finished.
 
@@ -70,7 +71,7 @@ A spec contradiction reported by `implement-spec` and a rebase conflict in Close
 
 ## Run report
 
-`.artifacts/<task>.md`, written only by the orchestrator and updated whenever a ticket changes state. Leave out any section with nothing to say.
+`.artifacts/<task>.md`, written only by the orchestrator and updated whenever a ticket changes state. Leave out any section with nothing to say, except Evidence and Findings: they list every ticket that changes code, with `none` when its review found nothing and `not run` for a step that didn't run.
 
 ```
 # <task> · <action taken>
@@ -78,7 +79,7 @@ branch · worktree · base → final commit · spec path
 
 ## Tickets          status, commit, criteria met, notes (fix-forward, conflicts)
 ## Evidence         code-validate tables: closing run + per ticket
-## Findings         fixed, waived (with justification), unresolved
+## Findings         per ticket: code-review summary line; fixed, waived (with justification), unresolved
 ## Agent decisions  open points of the spec and the reading taken
 ## Score            four criteria pass/fail with evidence, action taken
 ## Risks and pending

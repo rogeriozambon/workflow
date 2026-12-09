@@ -8,7 +8,7 @@ Agent skills that take a software change from a topic to a draft merge request. 
 
 1. **Isolate.** The run gets its own git worktree and an `agent/<task>` branch, so parallel tasks never mix.
 2. **Plan, with you.** `grill-with-docs` interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: which seams to test at. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
-3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, inline or in parallel subagents. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`.
+3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, inline or in parallel subagents. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`. The orchestrator reviews each subagent's commit before integrating it, and a ticket reaches the branch only with its review and its validation on record.
 4. **Close, on its own.** `git-sync` rebases the branch, `code-validate` checks the whole branch, and an independent evaluator subagent scores the run. The score picks the action:
 
 | Score | Action |
@@ -23,6 +23,8 @@ The four criteria, defined once in `implement-spec`:
 - **Objective**: the spec's problem solved end to end; the build and the tests pass, and the evidence shows the behaviour.
 - **Code standards**: the repo's documented standards and its lint hold; every standards finding is fixed or waived with a sound reason.
 - **Risk**: business and engineering risks are stated, none is open, and no waiver hides one.
+
+Zero findings count only from a review that ran. A ticket with no review on record fails spec adherence and code standards, and one with no validation also fails objective.
 
 Review findings go through triage: a finding that touches any criterion gets fixed, a security finding is never waived, and a style finding may be waived with a written justification.
 
