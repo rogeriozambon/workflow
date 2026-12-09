@@ -3,7 +3,7 @@ name: code-review
 description: "Review changes along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating spec asked for?). Reviews the uncommitted work by default, or the changes since a fixed point (commit, branch, tag, or merge-base), optionally limited to a list of files. Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review work-in-progress changes or a branch, or asks to \"review since X\"."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/code-review"
-  changes: "No issue tracker: the spec comes from a path or the repo's docs; with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files."
+  changes: "No issue tracker: the spec comes from a path or the repo's docs; with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files, or end it at a commit or branch instead of the working tree."
 ---
 
 Two-axis review of the changes since a fixed point:
@@ -21,9 +21,11 @@ Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
+When the caller names an **end point** (a commit or branch), the review ends there instead of at the working tree: the diff is `git diff --merge-base <fixed-point> <end-point>`, the commits are `git log <fixed-point>..<end-point> --oneline`, and there is no untracked list. Tell both sub-agents to read files as of the end point (`git show <end-point>:<path>`): the working tree may hold another version.
+
 When the caller passes a list of files, review only those: add them as a pathspec to the diff (`git diff --merge-base <fixed-point> -- <files>`) and keep only them in the untracked list.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the fixed point and any end point resolve (`git rev-parse <ref>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
 
 ### 2. Identify the spec source
 
@@ -63,13 +65,13 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 
 **Standards sub-agent prompt** should include:
 
-- Both diff commands and the commit list.
+- The diff commands and the commit list from step 1.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
-- Both diff commands and the commit list.
+- The diff commands and the commit list from step 1.
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
 
