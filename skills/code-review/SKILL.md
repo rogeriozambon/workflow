@@ -3,7 +3,7 @@ name: code-review
 description: "Review changes along two axes, Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating spec asked for?), plus Break on request (adversaries try to break the change, and only failures a rerun reproduces count). Reviews the uncommitted work by default, or the changes since a fixed point (commit, branch, tag, or merge-base), optionally limited to a list of files. Runs the reviews in parallel sub-agents and reports them side by side. Use when the user wants to review work-in-progress changes or a branch, asks to \"review since X\", or asks to break a change."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/code-review"
-  changes: "No issue tracker: the spec comes from a path or the repo's docs; with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files, or end it at a commit or branch instead of the working tree; an optional Break axis, where adversaries in their own worktrees try to break the change and a finding counts only when a rerun reproduces it."
+  changes: "No issue tracker: the spec comes from a path or the repo's docs; with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files, or end it at a commit or branch instead of the working tree; an optional Break axis, where adversaries in detached worktrees at the reviewed commit try to break the change and a finding counts only when a rerun reproduces it."
   adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/interrogate: the Break axis."
 ---
 
@@ -79,17 +79,18 @@ Issue the sub-agent calls of every requested axis together, in the foreground, a
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
 
-**Break sub-agents**, two adversaries, each in its own worktree at the end of the reviewed changes: the harness's subagent worktree when it has one, otherwise one made with `git worktree add` at the end point or `HEAD`. Copy the uncommitted changes in when the review covers them. When the harness offers more than one model, give the two adversaries different models: they find different failures. Each prompt should include:
+**Break sub-agents**, two adversaries. Before spawning them, create one worktree per adversary at the exact commit under review, detached, in a temporary directory outside the checkout: `git worktree add --detach <tmp-dir> <sha>`, with `<sha>` the end point, or `HEAD`. When the review covers uncommitted changes, copy them into each worktree. When the harness offers more than one model, give the two adversaries different models: they find different failures. Each prompt should include:
 
+- The absolute path of its worktree, where it works and keeps its repros.
 - The diff commands and the commit list from step 1.
-- The path or fetched contents of the spec.
-- The brief: "Break this change against the spec. Prove each finding with a run against the real code: a failing test, a repro script, or command output that shows the wrong behaviour. Keep repros in your own worktree. Report only what you ran: for each finding, a title, the exact command, the output it printed, and the output the spec requires. No findings is a valid result."
+- The absolute path or fetched contents of the spec: an uncommitted spec is not in the worktree.
+- The brief: "Break this change against the spec. Prove each finding with a run against the real code: a failing test, a repro script, or command output that shows the wrong behaviour. Work only in your worktree, and keep your repros there. Report only what you ran: for each finding, a title, the exact command, the output it printed, and the output the spec requires. No findings is a valid result."
 
 If the spec is missing, skip the Spec and Break sub-agents and note this in the final report.
 
 ### 5. Verify the Break findings
 
-When Break ran, rerun each finding's command in its adversary's worktree. Keep a finding when the rerun shows the failure and the failure breaks the spec, and merge findings that share a root cause. Drop the rest, keeping per adversary the count and the reason. Paste each kept finding's repro (the command, and any script or test it runs) into the report, then remove the adversaries' worktrees and branches.
+When Break ran, rerun each finding's command in its adversary's worktree. Keep a finding when the rerun shows the failure and the failure breaks the spec, and merge findings that share a root cause. Drop the rest, keeping per adversary the count and the reason. Paste each kept finding's repro (the command, and any script or test it runs) into the report, then remove the adversaries' worktrees with `git worktree remove --force <tmp-dir>`: the repros left in them are already in the report.
 
 ### 6. Aggregate
 
