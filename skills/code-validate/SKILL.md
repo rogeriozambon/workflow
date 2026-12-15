@@ -2,7 +2,7 @@
 name: code-validate
 description: "Produce validation evidence for a change: discover how the repo verifies itself (build, tests, lint), run it, and prove each acceptance criterion with real output. Use before committing a ticket, before publishing a branch, or when asked to validate a change."
 metadata:
-  adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/tdd: showing each criterion's check red; pstack/skills/create-verification-skill: the live check through a repo verification skill."
+  adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/tdd: showing each criterion's check red; pstack/skills/create-verification-skill: the live check through a repo verification skill; pstack/skills/blast-radius: the safety fact of a whole branch."
 ---
 
 # Code Validate
@@ -21,13 +21,15 @@ Done when you hold the commands for the build, the tests, and lint, plus type ch
 ## 2. Run
 
 - **For a ticket**: the build, the tests relevant to the ticket, lint on its files, then each of its acceptance criteria.
-- **For a whole branch**: the build, the full test suite, lint, and the acceptance criteria of every ticket.
+- **For a whole branch**: the build, the full test suite, lint, the acceptance criteria of every ticket, and the branch's **safety fact**.
 
 Prove each acceptance criterion with the evidence that shows it: a test, with its name and result, or a command run against the change, with its real output.
 
 Show that each criterion's check can go **red**: the red run kept from test-first work, or a mutation of the code that turns the check red, reverted before you go on. A check never seen red proves nothing about the criterion; report it as "never red".
 
 A criterion with behaviour a caller observes (an endpoint, a command, a message, a screen) also gets a **live** check: drive it on the running app with the repo's verification skill, and record what the app returned or stored. Invoke that skill when the harness loaded it; otherwise read its `SKILL.md` and follow it. The test stays as the second proof. Without a verification skill, the live check is "not executed: no verification skill".
+
+The safety fact is the one fact the change is safe because of, such as "the new column is nullable, so the version still running keeps writing rows". Look for it where a search for callers stops: configuration, serialized payloads, database columns, feature flags, consumers in other services. Prove it with a script or test that runs the real code, and report how far the proof got: "ran", with the script and its output; "pointed", with a `file:line`; or "unproven", with the reason.
 
 A step that needs an external service, a credential, or anything outside the worktree is described, marked "not executed", and given the reason. Every result comes from a real run.
 
@@ -43,5 +45,6 @@ Reply with one table, and write no files:
 | criterion 1: <text> | `<test or command>` | <real output, trimmed>; red: <failure line> |
 | criterion 1, live | `verify-<app>`: <what was driven> | <what the app returned or stored> |
 | criterion 2: <text> | not executed | needs <service> |
+| safety fact: <the fact> | `<script or test>` | ran: <real output, trimmed> |
 
 End with one line: all green, or what failed, wasn't executed, or was never red.
