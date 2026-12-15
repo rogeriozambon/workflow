@@ -7,7 +7,7 @@ Agent skills that take a software change from a topic to a draft merge request. 
 `/workflow <topic>` runs four phases:
 
 1. **Isolate.** The run gets its own git worktree and an `agent/<task>` branch, so parallel tasks never mix.
-2. **Plan, with you.** `grill-with-docs` interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: which seams to test at. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
+2. **Plan, with you.** The agent restates the goal, the problem, and what would show the change is done, and you confirm or correct it. `grill-with-docs` then interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: which seams to test at. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
 3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, inline or in parallel subagents. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`. The orchestrator reviews each subagent's commit before integrating it, and a ticket reaches the branch only with its review and its validation on record.
 4. **Close, on its own.** `git-sync` rebases the branch, `code-validate` checks the whole branch, and an independent evaluator subagent scores the run. The score picks the action:
 
