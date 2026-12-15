@@ -1,6 +1,7 @@
 ---
 name: git-worktree
-description: Isolate repository edits in a Git worktree before starting a feature, fix, or documentation change. Preserve a worktree already assigned to the same task. Read-only reviews and investigations do not need a new worktree.
+description: Create a Git worktree and its branch for a task, so the work runs beside your checkout, such as a second /workflow run on the same repository. Preserves a worktree already assigned to the same task.
+disable-model-invocation: true
 ---
 
 # Git Worktree

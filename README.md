@@ -37,7 +37,6 @@ Merging, approving, marking a draft ready, force pushes, popping or dropping a s
 | Phase | Skill | Role | Origin |
 |---|---|---|---|
 | Entry | `workflow` | runs the four phases | local + pstack passages |
-| Isolate | `git-worktree` | dedicated worktree and branch per task | local |
 | Plan | `grill-with-docs` | runs the interview with `grilling` and `domain-modeling` | Matt Pocock, fork |
 | Plan | `grilling` | asks one question at a time, each with a recommended answer | Matt Pocock, fork |
 | Plan | `domain-modeling` | writes `GLOSSARY.md` and ADRs | Matt Pocock, unchanged |
@@ -52,6 +51,7 @@ Merging, approving, marking a draft ready, force pushes, popping or dropping a s
 | Close | `git-sync` | rebase onto the default branch; push when the score allows | local |
 | Close | `git-pr` | draft MR/PR through `glab` or `gh` | local + pstack passage |
 | Writing | `unslop` | checks commit messages and the run report for AI tells | local |
+| Optional | `git-worktree` | creates a worktree to run `/workflow` in; you invoke it (see Usage) | local |
 
 The forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
 
@@ -76,7 +76,27 @@ Requirements:
 - git 2.30 or later
 - `glab` (GitLab) or `gh` (GitHub), signed in, to open merge requests or pull requests
 
-Then, inside a repository, run `/workflow <topic>`. Only you can start it: the skill is not model-invoked.
+## Usage
+
+Only you can start a run: `/workflow` is not model-invoked.
+
+### On your checkout
+
+This is the default. One run per checkout at a time.
+
+1. Commit or stash your own changes. A run starts only from a clean working tree, and stops and reports when it finds changes.
+2. Run `/workflow <topic>`. The run creates `agent/<task>` from the default branch and works there. When it ends, your checkout is still on that branch, so you can review the work in place.
+3. The run report's Cleanup section has the commands to return to your branch and delete the run's branch.
+
+### In a worktree
+
+Use a worktree to run more than one `/workflow` on the same repository at once, or to keep working in your checkout while a run goes on.
+
+1. Run `/git-worktree <task>`. It creates a worktree and its `agent/<task>` branch from the default branch.
+2. Start a new agent session inside the worktree's directory, and run `/workflow <topic>` there. The run adopts the worktree's branch.
+3. The run report's Cleanup section has the commands to remove the worktree and delete its branch.
+
+A worktree is a fresh directory, so dependencies and build caches start cold and your IDE indexes it again. Worktrees don't isolate ports or databases: two runs that start the same app need different ports.
 
 ## Extending
 

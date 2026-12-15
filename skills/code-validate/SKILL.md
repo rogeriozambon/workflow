@@ -31,7 +31,7 @@ A criterion with behaviour a caller observes (an endpoint, a command, a message,
 
 The safety fact is the one fact the change is safe because of, such as "the new column is nullable, so the version still running keeps writing rows". Look for it where a search for callers stops: configuration, serialized payloads, database columns, feature flags, consumers in other services. Prove it with a script or test that runs the real code, and report how far the proof got: "ran", with the script and its output; "pointed", with a `file:line`; or "unproven", with the reason.
 
-A step that needs an external service, a credential, or anything outside the worktree is described, marked "not executed", and given the reason. Every result comes from a real run.
+A step that needs an external service, a credential, or anything outside the checkout is described, marked "not executed", and given the reason. Every result comes from a real run.
 
 ## 3. Report
 
