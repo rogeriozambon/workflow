@@ -7,9 +7,9 @@ Agent skills that take a software change from a topic to a draft merge request. 
 `/workflow <topic>` runs four phases:
 
 1. **Isolate.** The run gets its own git worktree and an `agent/<task>` branch, so parallel tasks never mix.
-2. **Plan, with you.** `grill-with-docs` interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: which seams to test at. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
-3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, inline or in parallel subagents. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`. The orchestrator reviews each subagent's commit before integrating it, and a ticket reaches the branch only with its review and its validation on record.
-4. **Close, on its own.** `git-sync` rebases the branch, `code-validate` checks the whole branch, and an independent evaluator subagent scores the run. The score picks the action:
+2. **Plan, with you.** The agent restates the goal, the problem, and what would show the change is done, and you confirm or correct it. `grill-with-docs` then interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: whether the shape it picked for the change, and the seams to test at, are right. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
+3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, inline or in parallel subagents. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`. `code-validate` shows each acceptance criterion's check going red at least once and, when the repo has a verification skill, drives the criterion on the running app. The orchestrator reviews each subagent's commit before integrating it, and a ticket reaches the branch only with its review and its validation on record.
+4. **Close, on its own.** `git-sync` rebases the branch. `code-review` sends two adversaries to break it and keeps only the failures a rerun reproduces, and each of those gets a fix. `code-validate` checks the whole branch and proves the one fact the change is safe because of, and an independent evaluator subagent scores the run. The score picks the action:
 
 | Score | Action |
 |---|---|
@@ -22,11 +22,11 @@ The four criteria, defined once in `implement-spec`:
 - **Spec adherence**: every acceptance criterion met, nothing out of scope, no open contradiction with the spec.
 - **Objective**: the spec's problem solved end to end; the build and the tests pass, and the evidence shows the behaviour.
 - **Code standards**: the repo's documented standards and its lint hold; every standards finding is fixed or waived with a sound reason.
-- **Risk**: business and engineering risks are stated, none is open, and no waiver hides one.
+- **Risk**: business and engineering risks are stated, none is open, no waiver hides one, and the change's safety fact is proven or its gap justified.
 
 Zero findings count only from a review that ran. A ticket with no review on record fails spec adherence and code standards, and one with no validation also fails objective.
 
-Review findings go through triage: a finding that touches any criterion gets fixed, a security finding is never waived, and a style finding may be waived with a written justification.
+Review findings go through triage: a finding that touches any criterion gets fixed, a security finding or a reproduced Break finding is never waived, and a style finding may be waived with a written justification.
 
 Each run leaves one report, `.artifacts/<task>.md`, with the tickets, the evidence (exact commands and real output), the findings, the decisions the agent took, and the score.
 
@@ -36,24 +36,24 @@ Merging, approving, marking a draft ready, force pushes, popping or dropping a s
 
 | Phase | Skill | Role | Origin |
 |---|---|---|---|
-| Entry | `workflow` | runs the four phases | local |
+| Entry | `workflow` | runs the four phases | local + pstack passages |
 | Isolate | `git-worktree` | dedicated worktree and branch per task | local |
 | Plan | `grill-with-docs` | runs the interview with `grilling` and `domain-modeling` | Matt Pocock, fork |
 | Plan | `grilling` | asks one question at a time, each with a recommended answer | Matt Pocock, fork |
 | Plan | `domain-modeling` | writes `GLOSSARY.md` and ADRs | Matt Pocock, unchanged |
-| Plan | `to-spec` | writes the spec | Matt Pocock, fork |
+| Plan | `to-spec` | writes the spec | Matt Pocock, fork + pstack passage |
 | Plan | `to-tickets` | splits the spec into tickets | Matt Pocock, fork |
-| Implement | `implement-spec` | runs the ticket graph; defines the four criteria | Matt Pocock, fork |
-| Implement | `tdd` | builds each ticket test-first at the agreed seams | Matt Pocock, fork |
+| Implement | `implement-spec` | runs the ticket graph; defines the four criteria | Matt Pocock, fork + pstack passages |
+| Implement | `tdd` | builds each ticket test-first at the agreed seams | Matt Pocock, fork + pstack passage |
 | Implement | `codebase-design` | seam and deep-module vocabulary that `tdd` consults | Matt Pocock, fork |
-| Implement | `code-review` | two-axis review per ticket: standards and spec | Matt Pocock, fork |
-| Implement, Close | `code-validate` | finds and runs the repo's build, tests, and lint; produces the evidence | local |
+| Implement, Close | `code-review` | per ticket, standards and spec; on the whole branch, break | Matt Pocock, fork + pstack passage |
+| Implement, Close | `code-validate` | finds and runs the repo's build, tests, and lint; produces the evidence | local + pstack passages |
 | Implement | `git-commit` | one Conventional Commits commit per ticket | local |
 | Close | `git-sync` | rebase onto the default branch; push when the score allows | local |
-| Close | `git-pr` | draft MR/PR through `glab` or `gh` | local |
+| Close | `git-pr` | draft MR/PR through `glab` or `gh` | local + pstack passage |
 | Writing | `unslop` | checks commit messages and the run report for AI tells | local |
 
-The forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`.
+The forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
 
 ## Install
 

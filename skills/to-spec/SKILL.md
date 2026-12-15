@@ -3,7 +3,8 @@ name: to-spec
 description: "Turn the current conversation into a spec and save it to the repository: no interview, just synthesis of what you've already discussed."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/to-spec"
-  changes: "Saves to docs/specs/<slug>/spec.md instead of publishing to an issue tracker; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; the seams question is the only question; user stories sized to the change; Testing Decisions lists the agreed seams."
+  changes: "Saves to docs/specs/<slug>/spec.md instead of publishing to an issue tracker; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; the shape and seams question is the only question; user stories sized to the change; Testing Decisions lists the agreed seams."
+  adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/architect: the shapes step, sketching two and picking one before the seams."
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
@@ -12,11 +13,13 @@ This skill takes the current conversation context and codebase understanding and
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. If the project has a `GLOSSARY.md`, use its vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
-2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
+2. When the change crosses a module boundary, sketch two different **shapes** for it: types, signatures, and module boundaries. Pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. A change that stays inside one module has one shape already; go to step 3.
 
-Check with the user that these seams match their expectations. This is the only question you ask; everything else is synthesis.
+3. Sketch out the seams at which you're going to test the feature, on the shape you picked. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-3. Write the spec using the template below and save it to `docs/specs/<slug>/spec.md`, where `<slug>` is the kebab-case name of the feature. Create the directory if needed; if the file already exists, ask before overwriting. Save only; don't publish it anywhere else.
+Check with the user, in one question, that the shape and these seams match their expectations. This is the only question you ask; everything else is synthesis.
+
+4. Write the spec using the template below and save it to `docs/specs/<slug>/spec.md`, where `<slug>` is the kebab-case name of the feature. Create the directory if needed; if the file already exists, ask before overwriting. Save only; don't publish it anywhere else.
 
 <spec-template>
 
@@ -42,6 +45,7 @@ A numbered list of user stories, one per behaviour the change touches: as many a
 
 A list of implementation decisions that were made. This can include:
 
+- The shape picked in step 2, and why the other shape lost
 - The modules that will be built/modified
 - The interfaces of those modules that will be modified
 - Technical clarifications from the developer
@@ -59,7 +63,7 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 A list of testing decisions that were made. Include:
 
 - A description of what makes a good test (only test external behavior, not implementation details)
-- The seams under test, as agreed with the user in step 2
+- The seams under test, as agreed with the user in step 3
 - Which modules will be tested
 - Prior art for the tests (i.e. similar types of tests in the codebase)
 

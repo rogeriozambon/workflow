@@ -1,17 +1,21 @@
 ---
 name: code-review
-description: "Review changes along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating spec asked for?). Reviews the uncommitted work by default, or the changes since a fixed point (commit, branch, tag, or merge-base), optionally limited to a list of files. Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review work-in-progress changes or a branch, or asks to \"review since X\"."
+description: "Review changes along two axes, Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating spec asked for?), plus Break on request (adversaries try to break the change, and only failures a rerun reproduces count). Reviews the uncommitted work by default, or the changes since a fixed point (commit, branch, tag, or merge-base), optionally limited to a list of files. Runs the reviews in parallel sub-agents and reports them side by side. Use when the user wants to review work-in-progress changes or a branch, asks to \"review since X\", or asks to break a change."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/code-review"
-  changes: "No issue tracker: the spec comes from a path or the repo's docs; with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files, or end it at a commit or branch instead of the working tree."
+  changes: "No issue tracker: the spec comes from a path or the repo's docs; with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files, or end it at a commit or branch instead of the working tree; an optional Break axis, where adversaries in their own worktrees try to break the change and a finding counts only when a rerun reproduces it."
+  adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/interrogate: the Break axis."
 ---
 
-Two-axis review of the changes since a fixed point:
+Review of the changes since a fixed point, along these axes:
 
 - **Standards**: does the code conform to this repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating spec?
+- **Break**: does the change hold when adversaries try to break it against the spec? A finding counts only when a rerun reproduces it.
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
+Standards and Spec run by default. Break runs only when the caller asks for it, and a caller can ask for Break alone.
+
+Every axis runs in **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
 ## Process
 
@@ -21,11 +25,11 @@ Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main
 
 The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
-When the caller names an **end point** (a commit or branch), the review ends there instead of at the working tree: the diff is `git diff --merge-base <fixed-point> <end-point>`, the commits are `git log <fixed-point>..<end-point> --oneline`, and there is no untracked list. Tell both sub-agents to read files as of the end point (`git show <end-point>:<path>`): the working tree may hold another version.
+When the caller names an **end point** (a commit or branch), the review ends there instead of at the working tree: the diff is `git diff --merge-base <fixed-point> <end-point>`, the commits are `git log <fixed-point>..<end-point> --oneline`, and there is no untracked list. Tell every sub-agent to read files as of the end point (`git show <end-point>:<path>`): the working tree may hold another version.
 
 When the caller passes a list of files, review only those: add them as a pathspec to the diff (`git diff --merge-base <fixed-point> -- <files>`) and keep only them in the untracked list.
 
-Before going further, confirm the fixed point and any end point resolve (`git rev-parse <ref>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the fixed point and any end point resolve (`git rev-parse <ref>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside the parallel sub-agents.
 
 ### 2. Identify the spec source
 
@@ -33,7 +37,7 @@ Look for the originating spec, in this order:
 
 1. A path the user passed as an argument.
 2. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-3. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+3. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** and **Break** sub-agents will skip and report "no spec available".
 
 ### 3. Identify the standards sources
 
@@ -59,9 +63,9 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-### 4. Spawn both sub-agents in parallel
+### 4. Spawn the sub-agents in parallel
 
-Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
+Issue the sub-agent calls of every requested axis together, in the foreground, and aggregate the reports they return.
 
 **Standards sub-agent prompt** should include:
 
@@ -75,19 +79,30 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 - The path or fetched contents of the spec.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
 
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
+**Break sub-agents**, two adversaries, each in its own worktree at the end of the reviewed changes: the harness's subagent worktree when it has one, otherwise one made with `git worktree add` at the end point or `HEAD`. Copy the uncommitted changes in when the review covers them. When the harness offers more than one model, give the two adversaries different models: they find different failures. Each prompt should include:
 
-### 5. Aggregate
+- The diff commands and the commit list from step 1.
+- The path or fetched contents of the spec.
+- The brief: "Break this change against the spec. Prove each finding with a run against the real code: a failing test, a repro script, or command output that shows the wrong behaviour. Keep repros in your own worktree. Report only what you ran: for each finding, a title, the exact command, the output it printed, and the output the spec requires. No findings is a valid result."
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+If the spec is missing, skip the Spec and Break sub-agents and note this in the final report.
+
+### 5. Verify the Break findings
+
+When Break ran, rerun each finding's command in its adversary's worktree. Keep a finding when the rerun shows the failure and the failure breaks the spec, and merge findings that share a root cause. Drop the rest, keeping per adversary the count and the reason. Paste each kept finding's repro (the command, and any script or test it runs) into the report, then remove the adversaries' worktrees and branches.
+
+### 6. Aggregate
+
+Present the reports under `## Standards`, `## Spec`, and, when it ran, `## Break` headings, verbatim or lightly cleaned. Break lists its verified findings (command, output, the output the spec requires, the adversaries that found it, the repro), then a Dropped list. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why separate axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
-## Why two axes
+## Why separate axes
 
-A change can pass one axis and fail the other:
+A change can pass one axis and fail another:
 
 - Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
 - Code that does exactly what the spec asked but breaks the project's conventions → **Spec pass, Standards fail.**
+- Code that reads right against the spec and the standards but fails a run built to break it → **Standards and Spec pass, Break fail.**
 
-Reporting them separately stops one axis from masking the other.
+Reporting them separately stops one axis from masking another.

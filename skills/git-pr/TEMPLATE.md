@@ -17,6 +17,7 @@ Use this structure when the repository has no template of its own. Fill every se
 
 - **Reversible:** <yes or no, and how to revert>
 - **Impact:** <who and what the change reaches>
+- **Safe because:** <the one fact the change is safe because of, and how far its proof got: ran, pointed, or unproven; or "not assessed">
 - **Waived findings:** <each one with its justification, or "none">
 
 ## Spec

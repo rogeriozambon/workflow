@@ -1,6 +1,8 @@
 ---
 name: git-pr
 description: "Open a merge request (GitLab) or pull request (GitHub) as a draft and write its body, or read an MR/PR's comments, diff, and pipeline. Use when asked to open, describe, or check an MR/PR, or when another skill needs one opened."
+metadata:
+  adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/blast-radius: the Safe because line in TEMPLATE.md."
 ---
 
 # Git PR

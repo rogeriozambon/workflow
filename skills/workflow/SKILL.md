@@ -3,6 +3,8 @@ name: workflow
 description: Run the full isolate → grill → spec → tickets → implement → close workflow in one pass. The argument is the topic to grill, the same input you would give to /grill-with-docs.
 argument-hint: "The topic or idea to grill and then implement (same input as /grill-with-docs)."
 disable-model-invocation: true
+metadata:
+  adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/in-your-own-words: the Restate step in Plan; pstack/skills/interrogate: the Break step in Close."
 ---
 
 # Workflow
@@ -18,6 +20,7 @@ A run is complete only when all of these exist:
 - [ ] the run report, `.artifacts/<task>.md`
 - [ ] (git only) one commit per ticket that changes code
 - [ ] the evidence of every ticket that changes code, in the run report: its `code-validate` table and (git only) its `code-review` summary line
+- [ ] (git only) the Break review of the whole branch, in the run report
 
 The final reply states each item as done or missing. With an item missing, the run is not finished.
 
@@ -32,9 +35,10 @@ Check `git worktree list` and the current branch. Keep a worktree already dedica
 ## 2. Plan
 
 1. When the topic points to external material (an issue, a merge request, a document, a link), read it first with the skill that handles that source.
-2. Invoke `grill-with-docs` with the topic.
-3. Invoke `to-spec`. Its one question, the seams under test, goes to the engineer.
-4. Invoke `to-tickets` and get the engineer's approval of the breakdown.
+2. **Restate**, in your own words, the goal, the problem, and what would show the change is done. Work from whatever the run started from: the topic alone, or the material it points to. Name what that input leaves out and the plan needs. The step is done when the engineer confirms the restatement or corrects it.
+3. Invoke `grill-with-docs` with the topic and the confirmed restatement.
+4. Invoke `to-spec`. Its one question, on the shape it picked and the seams under test, goes to the engineer.
+5. Invoke `to-tickets` and get the engineer's approval of the breakdown.
 
 The documents these skills write (spec, tickets, glossary, ADRs) stay uncommitted unless the engineer commits them. Once the tickets are approved, carry on to the end without waiting for input.
 
@@ -49,9 +53,10 @@ Invoke `implement-spec` with the spec's slug. From here to the end, take every s
 When `implement-spec` reports:
 
 1. **Rebase** onto the remote's default branch with `git-sync`. On a conflict, stop and report.
-2. **Validate** the whole branch with `code-validate`.
-3. **Score** with an independent, read-only evaluator subagent. It applies the four criteria in the Criteria section of the `implement-spec` skill's `SKILL.md` (give it the absolute path where the harness installed that skill) to the whole run: it reads the spec, tickets, glossary, ADRs, the run report, the diff, and the commit history, and returns pass or fail per criterion, with evidence. It also audits every waiver: a justification that doesn't hold, or that hides a risk, fails the criterion of its finding.
-4. **Act** on the score:
+2. **Break** the whole branch with `code-review`, Break axis only, from the merge base with the default branch, with the spec path. Fix each verified finding through the Ticket unit of `implement-spec`, with the finding's repro as the red test, and name in the commit message the ticket whose code the fix changes. After one fix round, a finding that still reproduces stays unresolved.
+3. **Validate** the whole branch with `code-validate`.
+4. **Score** with an independent, read-only evaluator subagent. It applies the four criteria in the Criteria section of the `implement-spec` skill's `SKILL.md` (give it the absolute path where the harness installed that skill) to the whole run: it reads the spec, tickets, glossary, ADRs, the run report, the diff, and the commit history, and returns pass or fail per criterion, with evidence. It also audits every waiver: a justification that doesn't hold, or that hides a risk, fails the criterion of its finding.
+5. **Act** on the score:
 
    | Score | Action |
    |---|---|
@@ -59,7 +64,7 @@ When `implement-spec` reports:
    | those three pass, code standards fails | commits + push, with `git-sync` |
    | all four pass | commits + push + draft MR/PR, with `git-pr` |
 
-5. **Report**: complete the run report, then reply with a short summary, the action taken, and the Definition of done checklist.
+6. **Report**: complete the run report, then reply with a short summary, the action taken, and the Definition of done checklist.
 
 ## Publishing
 
@@ -80,6 +85,7 @@ branch · worktree · base → final commit · spec path
 ## Tickets          status, commit, criteria met, notes (fix-forward, conflicts)
 ## Evidence         code-validate tables: closing run + per ticket
 ## Findings         per ticket: code-review summary line; fixed, waived (with justification), unresolved
+                    Break: verified findings with repro and fix commit, unresolved, dropped count
 ## Agent decisions  open points of the spec and the reading taken
 ## Score            four criteria pass/fail with evidence, action taken
 ## Risks and pending
