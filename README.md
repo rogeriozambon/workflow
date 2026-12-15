@@ -1,14 +1,14 @@
 # workflow
 
-Agent skills that take a software change from a topic to a draft merge request. The engineer plans and decides; the agent isolates the work, builds each ticket test-first, reviews and validates it, and publishes only what an independent score allows.
+Agent skills that take a software change from a topic to a draft merge request. The engineer plans and decides; the agent works on a branch of its own, builds each ticket test-first, reviews and validates it, and publishes only what an independent score allows.
 
 ## How it works
 
 `/workflow <topic>` runs four phases:
 
-1. **Isolate.** The run gets its own git worktree and an `agent/<task>` branch, so parallel tasks never mix.
+1. **Branch.** The run starts from a clean checkout and works on its own `agent/<task>` branch, or on the worktree's branch when you start it in one.
 2. **Plan, with you.** The agent restates the goal, the problem, and what would show the change is done, and you confirm or correct it. `grill-with-docs` then interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: whether the shape it picked for the change, and the seams to test at, are right. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
-3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, inline or in parallel subagents. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`. `code-validate` shows each acceptance criterion's check going red at least once and, when the repo has a verification skill, drives the criterion on the running app. The orchestrator reviews each subagent's commit before integrating it, and a ticket reaches the branch only with its review and its validation on record.
+3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, one at a time, inline or in a subagent that shares the checkout. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`. `code-validate` shows each acceptance criterion's check going red at least once and, when the repo has a verification skill, drives the criterion on the running app. The orchestrator reviews each subagent's changes before committing them, and a ticket is committed only with its review and its validation on record.
 4. **Close, on its own.** `git-sync` rebases the branch. `code-review` sends two adversaries to break it and keeps only the failures a rerun reproduces, and each of those gets a fix. `code-validate` checks the whole branch and proves the one fact the change is safe because of, and an independent evaluator subagent scores the run. The score picks the action:
 
 | Score | Action |
@@ -30,14 +30,13 @@ Review findings go through triage: a finding that touches any criterion gets fix
 
 Each run leaves one report, `.artifacts/<task>.md`, with the tickets, the evidence (exact commands and real output), the findings, the decisions the agent took, and the score.
 
-Merging, approving, marking a draft ready, force pushes, popping or dropping a stash, and removing a worktree stay with the engineer.
+Merging, approving, marking a draft ready, force pushes, popping or dropping a stash, deleting the run's branch, and removing a worktree stay with the engineer.
 
 ## Skills
 
 | Phase | Skill | Role | Origin |
 |---|---|---|---|
 | Entry | `workflow` | runs the four phases | local + pstack passages |
-| Isolate | `git-worktree` | dedicated worktree and branch per task | local |
 | Plan | `grill-with-docs` | runs the interview with `grilling` and `domain-modeling` | Matt Pocock, fork |
 | Plan | `grilling` | asks one question at a time, each with a recommended answer | Matt Pocock, fork |
 | Plan | `domain-modeling` | writes `GLOSSARY.md` and ADRs | Matt Pocock, unchanged |
@@ -52,6 +51,7 @@ Merging, approving, marking a draft ready, force pushes, popping or dropping a s
 | Close | `git-sync` | rebase onto the default branch; push when the score allows | local |
 | Close | `git-pr` | draft MR/PR through `glab` or `gh` | local + pstack passage |
 | Writing | `unslop` | checks commit messages and the run report for AI tells | local |
+| Optional | `git-worktree` | creates a worktree to run `/workflow` in; you invoke it (see Usage) | local |
 
 The forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
 
@@ -76,7 +76,27 @@ Requirements:
 - git 2.30 or later
 - `glab` (GitLab) or `gh` (GitHub), signed in, to open merge requests or pull requests
 
-Then, inside a repository, run `/workflow <topic>`. Only you can start it: the skill is not model-invoked.
+## Usage
+
+Only you can start a run: `/workflow` is not model-invoked.
+
+### On your checkout
+
+This is the default. One run per checkout at a time.
+
+1. Commit or stash your own changes. A run starts only from a clean working tree, and stops and reports when it finds changes.
+2. Run `/workflow <topic>`. The run creates `agent/<task>` from the default branch and works there. When it ends, your checkout is still on that branch, so you can review the work in place.
+3. The run report's Cleanup section has the commands to return to your branch and delete the run's branch.
+
+### In a worktree
+
+Use a worktree to run more than one `/workflow` on the same repository at once, or to keep working in your checkout while a run goes on.
+
+1. Run `/git-worktree <task>`. It creates a worktree and its `agent/<task>` branch from the default branch.
+2. Start a new agent session inside the worktree's directory, and run `/workflow <topic>` there. The run adopts the worktree's branch.
+3. The run report's Cleanup section has the commands to remove the worktree and delete its branch.
+
+A worktree is a fresh directory, so dependencies and build caches start cold and your IDE indexes it again. Worktrees don't isolate ports or databases: two runs that start the same app need different ports.
 
 ## Extending
 
