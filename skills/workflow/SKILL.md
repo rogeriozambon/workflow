@@ -1,6 +1,6 @@
 ---
 name: workflow
-description: Run the full isolate → grill → spec → tickets → implement → close workflow in one pass. The argument is the topic to grill, the same input you would give to /grill-with-docs.
+description: Run the full branch → grill → spec → tickets → implement → close workflow in one pass. The argument is the topic to grill, the same input you would give to /grill-with-docs.
 argument-hint: "The topic or idea to grill and then implement (same input as /grill-with-docs)."
 disable-model-invocation: true
 metadata:
@@ -9,7 +9,7 @@ metadata:
 
 # Workflow
 
-The engineer plans and decides; the agent isolates, implements, reviews, and reports. Every run takes the same steps, each sized to the work.
+The engineer plans and decides; the agent branches, implements, reviews, and reports. Every run takes the same steps, each sized to the work.
 
 ## Definition of done
 
@@ -24,13 +24,20 @@ A run is complete only when all of these exist:
 
 The final reply states each item as done or missing. With an item missing, the run is not finished.
 
-## 1. Isolate
+## 1. Branch
 
-The worktrees directory is the harness's own, when it has one (`.claude/worktrees/` in Claude Code); otherwise `.worktrees/`. For `.artifacts/` and for the worktrees directory, when `git check-ignore -q <dir>` fails, add the directory to the repo's `.git/info/exclude`: the run report and the worktrees stay out of commits without touching `.gitignore`.
+The run works in the checkout the session started in, on a branch of its own. When `git check-ignore -q .artifacts/` fails, first add `.artifacts/` to the repo's `.git/info/exclude`: the run report stays out of commits without touching `.gitignore`.
 
-Check `git worktree list` and the current branch. Keep a worktree already dedicated to this task; otherwise create one with `git-worktree` (that worktrees directory, branch prefix `agent/`). Move the session into it with the harness's tool for that, when it has one (`EnterWorktree` with `path` in Claude Code); otherwise run every command from the worktree's path. Stay there for the whole run, planning included. The task name `git-worktree` picks names the worktree, the branch, and the run report.
+Take the first case that holds:
 
-**No git.** When the repository has no `.git`, or the engineer says to skip isolation, skip the worktree, the commits, the rebase, and the publishing. Plan, implementation, and the run report still happen; where the report asks for a commit, write "no commit: no git".
+1. **Resumed run.** The current branch is this run's branch: stay on it, with whatever the run left in the tree.
+2. **Named branch.** The engineer names the branch to work on: use it.
+3. **Fresh branch.** The current branch is not the default branch and has no commits of its own (`git rev-list --count origin/<default>..HEAD` prints 0), such as the branch a worktree was just created with: adopt it, and take the task name from it.
+4. **New run.** Anything else: create `agent/<task>` from the remote's default branch, after `git fetch origin`. The task name is a short kebab-case name for the topic plus a short unique suffix, such as `invoice-export-3f9a1`; it also names the run report.
+
+In cases 3 and 4 the tree must be clean: when `git status --short` lists changes, stop and report them, because they belong to the engineer. In case 4, record the branch the checkout was on, for the report's Cleanup.
+
+**No git.** When the repository has no `.git`, skip the branch, the commits, the rebase, and the publishing. Plan, implementation, and the run report still happen; where the report asks for a commit, write "no commit: no git".
 
 ## 2. Plan
 
@@ -68,7 +75,7 @@ When `implement-spec` reports:
 
 ## Publishing
 
-Reading from the hosting service (merge requests, issues, pipelines) is always allowed. Writing to it happens only through the table in Close. Merging, marking a draft ready, requesting reviewers, force pushes, popping or dropping a stash, and removing the task's worktree or branch belong to the engineer. Before a removal the engineer asks for, list what would be lost (uncommitted files, unpushed commits) and wait for confirmation.
+Reading from the hosting service (merge requests, issues, pipelines) is always allowed. Writing to it happens only through the table in Close. Merging, marking a draft ready, requesting reviewers, force pushes, popping or dropping a stash, deleting the run's branch, and removing the worktree a run works in belong to the engineer. Before a removal the engineer asks for, list what would be lost (uncommitted files, unpushed commits) and wait for confirmation.
 
 ## Stops
 
@@ -80,7 +87,7 @@ A spec contradiction reported by `implement-spec` and a rebase conflict in Close
 
 ```
 # <task> · <action taken>
-branch · worktree · base → final commit · spec path
+branch · base → final commit · spec path
 
 ## Tickets          status, commit, criteria met, notes (fix-forward, conflicts)
 ## Evidence         code-validate tables: closing run + per ticket
@@ -89,7 +96,9 @@ branch · worktree · base → final commit · spec path
 ## Agent decisions  open points of the spec and the reading taken
 ## Score            four criteria pass/fail with evidence, action taken
 ## Risks and pending
-## Cleanup          commands to remove the worktree and the branch, and what they would delete
+## Cleanup          commands to return to the recorded branch and delete the run's branch; in a
+                    linked worktree (`git rev-parse --git-dir` differs from `--git-common-dir`),
+                    to remove the worktree and delete its branch; and what each would delete
 ```
 
 ## Writing

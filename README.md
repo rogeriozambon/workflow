@@ -1,12 +1,12 @@
 # workflow
 
-Agent skills that take a software change from a topic to a draft merge request. The engineer plans and decides; the agent isolates the work, builds each ticket test-first, reviews and validates it, and publishes only what an independent score allows.
+Agent skills that take a software change from a topic to a draft merge request. The engineer plans and decides; the agent works on a branch of its own, builds each ticket test-first, reviews and validates it, and publishes only what an independent score allows.
 
 ## How it works
 
 `/workflow <topic>` runs four phases:
 
-1. **Isolate.** The run gets its own git worktree and an `agent/<task>` branch, so parallel tasks never mix.
+1. **Branch.** The run starts from a clean checkout and works on its own `agent/<task>` branch, or on the worktree's branch when you start it in one.
 2. **Plan, with you.** The agent restates the goal, the problem, and what would show the change is done, and you confirm or correct it. `grill-with-docs` then interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: whether the shape it picked for the change, and the seams to test at, are right. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
 3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, inline or in parallel subagents. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`. `code-validate` shows each acceptance criterion's check going red at least once and, when the repo has a verification skill, drives the criterion on the running app. The orchestrator reviews each subagent's commit before integrating it, and a ticket reaches the branch only with its review and its validation on record.
 4. **Close, on its own.** `git-sync` rebases the branch. `code-review` sends two adversaries to break it and keeps only the failures a rerun reproduces, and each of those gets a fix. `code-validate` checks the whole branch and proves the one fact the change is safe because of, and an independent evaluator subagent scores the run. The score picks the action:
@@ -30,7 +30,7 @@ Review findings go through triage: a finding that touches any criterion gets fix
 
 Each run leaves one report, `.artifacts/<task>.md`, with the tickets, the evidence (exact commands and real output), the findings, the decisions the agent took, and the score.
 
-Merging, approving, marking a draft ready, force pushes, popping or dropping a stash, and removing a worktree stay with the engineer.
+Merging, approving, marking a draft ready, force pushes, popping or dropping a stash, deleting the run's branch, and removing a worktree stay with the engineer.
 
 ## Skills
 
