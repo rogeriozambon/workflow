@@ -36,7 +36,7 @@ Check `git worktree list` and the current branch. Keep a worktree already dedica
 1. When the topic points to external material (an issue, a merge request, a document, a link), read it first with the skill that handles that source.
 2. **Restate**, in your own words, the goal, the problem, and what would show the change is done. Work from whatever the run started from: the topic alone, or the material it points to. Name what that input leaves out and the plan needs. The step is done when the engineer confirms the restatement or corrects it.
 3. Invoke `grill-with-docs` with the topic and the confirmed restatement.
-4. Invoke `to-spec`. Its one question, the seams under test, goes to the engineer.
+4. Invoke `to-spec`. Its one question, on the shape it picked and the seams under test, goes to the engineer.
 5. Invoke `to-tickets` and get the engineer's approval of the breakdown.
 
 The documents these skills write (spec, tickets, glossary, ADRs) stay uncommitted unless the engineer commits them. Once the tickets are approved, carry on to the end without waiting for input.
