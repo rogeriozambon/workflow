@@ -1,6 +1,8 @@
 ---
 name: code-validate
 description: "Produce validation evidence for a change: discover how the repo verifies itself (build, tests, lint), run it, and prove each acceptance criterion with real output. Use before committing a ticket, before publishing a branch, or when asked to validate a change."
+metadata:
+  adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/tdd: showing each criterion's check red."
 ---
 
 # Code Validate
@@ -22,6 +24,8 @@ Done when you hold the commands for the build, the tests, and lint, plus type ch
 
 Prove each acceptance criterion with the evidence that shows it: a test, with its name and result, or a command run against the change, with its real output.
 
+Show that each criterion's check can go **red**: the red run kept from test-first work, or a mutation of the code that turns the check red, reverted before you go on. A check never seen red proves nothing about the criterion; report it as "never red".
+
 A step that needs an external service, a credential, or anything outside the worktree is described, marked "not executed", and given the reason. Every result comes from a real run.
 
 ## 3. Report
@@ -33,7 +37,7 @@ Reply with one table, and write no files:
 | build | `<command>` | ok (exit 0) |
 | tests | `<command>` | 128 passed |
 | lint | `<command>` | ok |
-| criterion 1: <text> | `<test or command>` | <real output, trimmed> |
+| criterion 1: <text> | `<test or command>` | <real output, trimmed>; red: <failure line> |
 | criterion 2: <text> | not executed | needs <service> |
 
-End with one line: all green, or what failed or wasn't executed.
+End with one line: all green, or what failed, wasn't executed, or was never red.

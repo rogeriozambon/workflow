@@ -3,7 +3,8 @@ name: tdd
 description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/tdd"
-  changes: "Stack-agnostic wording and pseudocode examples; seams agreed in the spec count as confirmed; the red step must fail for the right reason; codebase-design is consulted when available; an unconfirmed seam is reported when no user can confirm it."
+  changes: "Stack-agnostic wording and pseudocode examples; seams agreed in the spec count as confirmed; the red step must fail for the right reason; codebase-design is consulted when available; an unconfirmed seam is reported when no user can confirm it; the red run is kept and reported as evidence."
+  adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/tdd: reporting the failing-before run as evidence."
 ---
 
 # Test-Driven Development
@@ -38,6 +39,6 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 ## Rules of the loop
 
-- **Red before green.** Write the failing test first, run it, and confirm it fails for the right reason. Then write only enough code to pass it. Don't anticipate future tests or add speculative features.
+- **Red before green.** Write the failing test first, run it, and confirm it fails for the right reason. Keep that **red run**, its command and its failure line, and report it with the result: it is the evidence that the test can fail. Then write only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill, if available), not the red → green implementation cycle.
