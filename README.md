@@ -36,24 +36,24 @@ Merging, approving, marking a draft ready, force pushes, popping or dropping a s
 
 | Phase | Skill | Role | Origin |
 |---|---|---|---|
-| Entry | `workflow` | runs the four phases | local |
+| Entry | `workflow` | runs the four phases | local + pstack passages |
 | Isolate | `git-worktree` | dedicated worktree and branch per task | local |
 | Plan | `grill-with-docs` | runs the interview with `grilling` and `domain-modeling` | Matt Pocock, fork |
 | Plan | `grilling` | asks one question at a time, each with a recommended answer | Matt Pocock, fork |
 | Plan | `domain-modeling` | writes `GLOSSARY.md` and ADRs | Matt Pocock, unchanged |
-| Plan | `to-spec` | writes the spec | Matt Pocock, fork |
+| Plan | `to-spec` | writes the spec | Matt Pocock, fork + pstack passage |
 | Plan | `to-tickets` | splits the spec into tickets | Matt Pocock, fork |
-| Implement | `implement-spec` | runs the ticket graph; defines the four criteria | Matt Pocock, fork |
-| Implement | `tdd` | builds each ticket test-first at the agreed seams | Matt Pocock, fork |
+| Implement | `implement-spec` | runs the ticket graph; defines the four criteria | Matt Pocock, fork + pstack passages |
+| Implement | `tdd` | builds each ticket test-first at the agreed seams | Matt Pocock, fork + pstack passage |
 | Implement | `codebase-design` | seam and deep-module vocabulary that `tdd` consults | Matt Pocock, fork |
-| Implement, Close | `code-review` | per ticket, standards and spec; on the whole branch, break | Matt Pocock, fork |
-| Implement, Close | `code-validate` | finds and runs the repo's build, tests, and lint; produces the evidence | local |
+| Implement, Close | `code-review` | per ticket, standards and spec; on the whole branch, break | Matt Pocock, fork + pstack passage |
+| Implement, Close | `code-validate` | finds and runs the repo's build, tests, and lint; produces the evidence | local + pstack passages |
 | Implement | `git-commit` | one Conventional Commits commit per ticket | local |
 | Close | `git-sync` | rebase onto the default branch; push when the score allows | local |
-| Close | `git-pr` | draft MR/PR through `glab` or `gh` | local |
+| Close | `git-pr` | draft MR/PR through `glab` or `gh` | local + pstack passage |
 | Writing | `unslop` | checks commit messages and the run report for AI tells | local |
 
-The forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`.
+The forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
 
 ## Install
 
