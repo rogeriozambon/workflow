@@ -39,7 +39,9 @@ SOFTWARE.
 
 Source: https://github.com/cursor/plugins/tree/main/pstack
 
-Passages adapted from it, at commit `7ec19946f5c1`:
+Skills derived from it, at commit `7ec19946f5c1`: `create-verification-skill`, `maintain-verification-skill`.
+
+Passages adapted from it, at the same commit:
 
 - `workflow`: the Restate step in Plan (from `in-your-own-words`); the Break step in Close (from `interrogate`)
 - `to-spec`: the shapes step (from `architect`)

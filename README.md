@@ -52,8 +52,10 @@ Merging, approving, marking a draft ready, force pushes, popping or dropping a s
 | Close | `git-pr` | draft MR/PR through `glab` or `gh` | local + pstack passage |
 | Writing | `unslop` | checks commit messages and the run report for AI tells | local |
 | Optional | `git-worktree` | creates a worktree to run `/workflow` in; you invoke it (see Usage) | local |
+| Optional | `create-verification-skill` | generates the repo's `verify-<app>` skill, which `code-validate` drives for the live check; you invoke it (see Usage) | pstack, fork |
+| Optional | `maintain-verification-skill` | audits a `verify-<app>` skill against the app and ships proven corrections; you invoke it (see Usage) | pstack, fork |
 
-The forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
+The Matt Pocock forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. The pstack forks verify deterministic flows (scripts, mock stubs, a scenario matrix) instead of user journeys. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
 
 ## Install
 
@@ -97,6 +99,13 @@ Use a worktree to run more than one `/workflow` on the same repository at once, 
 3. The run report's Cleanup section has the commands to remove the worktree and delete its branch.
 
 A worktree is a fresh directory, so dependencies and build caches start cold and your IDE indexes it again. Worktrees don't isolate ports or databases: two runs that start the same app need different ports.
+
+### Verification skill
+
+`code-validate` drives each acceptance criterion on the running app when the repo has a `verify-<app>` skill. Both skills below run outside `/workflow`, in the repo you want to verify.
+
+1. Run `/create-verification-skill` once per app. You pick the scope and answer the decisions; the agent surveys the flows, writes the scripts and mock stubs, and runs them end to end before handing the skill over. A later run with another scope extends the same `verify-<app>`.
+2. Run `/maintain-verification-skill` when the app changes. It checks every script against the source, runs every script live, and opens at most one PR of proven corrections.
 
 ## Extending
 
