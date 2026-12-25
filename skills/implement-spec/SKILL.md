@@ -26,7 +26,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 4. Run the frontier one ticket at a time, in dependency order, through the **ticket unit** below, inline or in an **implementer subagent**, by size:
 
    - **Inline** for a ticket small enough to hold in one context and re-verify cheaply: typically a single file or a change of a few dozen lines. The implementer runs the whole unit and commits.
-   - **Subagent** when the ticket spans multiple files or modules. Start it with a fresh context window, in the same checkout, and wait for it before the next ticket starts. Its brief holds the absolute paths of the spec, its ticket, and the glossary and ADRs, the branch and its tip commit, the validation commands, the absolute path of the directory where the harness installed the skills (this skill's folder and its siblings), and a pointer to the Ticket unit and Criteria sections of this skill's `SKILL.md`.
+   - **Subagent** when the ticket spans multiple files or modules. Start it with a fresh context window, in the same checkout, and wait for it before the next ticket starts. Its brief holds the absolute paths of the spec, its ticket, and the glossary and ADRs, the branch and its tip commit, any rule the caller set for the files it commits, the validation commands, the absolute path of the directory where the harness installed the skills (this skill's folder and its siblings), and a pointer to the Ticket unit and Criteria sections of this skill's `SKILL.md`.
 
    Small tickets run inline: a fresh context per tiny ticket costs more than the ticket.
 
