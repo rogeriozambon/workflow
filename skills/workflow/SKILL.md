@@ -62,7 +62,7 @@ Once the tickets are approved, carry on to the end without waiting for input.
 
 The spec and the ticket files must exist; if they don't, go back to Plan.
 
-Invoke `implement-spec` with the run folder. From here to the end, take every step without asking. Where the spec leaves a point open, take the most conservative reading and record it under "Agent decisions".
+Invoke `implement-spec` with the run folder and this rule for the files it commits, which goes into every implementer's brief: never cite the run's documents that stay out of git. From here to the end, take every step without asking. Where the spec leaves a point open, take the most conservative reading and record it under "Agent decisions".
 
 ## 4. Close
 
