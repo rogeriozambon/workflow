@@ -9,7 +9,7 @@ Agent skills that take a software change from a topic to a draft merge request. 
 1. **Branch.** The run starts from a clean checkout and works on its own `agent/<task>` branch, or on the worktree's branch when you start it in one.
 2. **Plan, with you.** The agent restates the goal, the problem, and what would show the change is done, and you confirm or correct it. `grill-with-docs` then interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: whether the shape it picked for the change, and the seams to test at, are right. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
 3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, one at a time, inline or in a subagent that shares the checkout. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`. `code-validate` shows each acceptance criterion's check going red at least once and, when the repo has a verification skill, drives the criterion on the running app. The orchestrator reviews each subagent's changes before committing them, and a ticket is committed only with its review and its validation on record.
-4. **Close, on its own.** `git-sync` rebases the branch. `code-review` sends two adversaries to break it and keeps only the failures a rerun reproduces, and each of those gets a fix. `code-validate` checks the whole branch and proves the one fact the change is safe because of, and an independent evaluator subagent scores the run. The score picks the action:
+4. **Close, on its own.** `git-sync` rebases the branch. `code-review` sends two adversaries to break it and keeps only the failures a rerun reproduces; those that touch data, money, or security, or that normal use reaches, get a fix. `code-validate` checks the whole branch and proves the one fact the change is safe because of, and an independent evaluator subagent scores the run from the completed report. When the score fails on something that can be fixed, the agent fixes it and a new evaluator scores once more. The final score picks the action:
 
 | Score | Action |
 |---|---|
@@ -26,7 +26,7 @@ The four criteria, defined once in `implement-spec`:
 
 Zero findings count only from a review that ran. A ticket with no review on record fails spec adherence and code standards, and one with no validation also fails objective.
 
-Review findings go through triage: a finding that touches any criterion gets fixed, a security finding or a reproduced Break finding is never waived, and a style finding may be waived with a written justification.
+Review findings go through triage: a finding that touches any criterion gets fixed, a security finding is never waived, and a style finding may be waived with a written justification. A failure that a run reproduced is judged by its consequence: it gets fixed when it affects data, money, or security, or when normal use reaches it, and waived otherwise, with who can reach it and what they would see. Every finding ends as fixed, waived, or unresolved.
 
 Each run leaves one report, `.artifacts/<task>.md`, with the tickets, the evidence (exact commands and real output), the findings, the decisions the agent took, and the score.
 

@@ -60,10 +60,12 @@ Invoke `implement-spec` with the spec's slug. From here to the end, take every s
 When `implement-spec` reports:
 
 1. **Rebase** onto the remote's default branch with `git-sync`. On a conflict, stop and report.
-2. **Break** the whole branch with `code-review`, Break axis only, from the merge base with the default branch, with the spec path. Fix each verified finding through the Ticket unit of `implement-spec`, with the finding's repro as the red test, and name in the commit message the ticket whose code the fix changes. After one fix round, a finding that still reproduces stays unresolved.
+2. **Break** the whole branch with `code-review`, Break axis only, from the merge base with the default branch, with the spec path. Triage each verified finding by the Criteria section of `implement-spec`. Fix the ones that must be fixed through its Ticket unit, with the finding's repro as the red test, and name in the commit message the ticket whose code the fix changes. After one fix round, a must-fix finding that still reproduces stays unresolved.
 3. **Validate** the whole branch with `code-validate`.
-4. **Score** with an independent, read-only evaluator subagent. It applies the four criteria in the Criteria section of the `implement-spec` skill's `SKILL.md` (give it the absolute path where the harness installed that skill) to the whole run: it reads the spec, tickets, glossary, ADRs, the run report, the diff, and the commit history, and returns pass or fail per criterion, with evidence. It also audits every waiver: a justification that doesn't hold, or that hides a risk, fails the criterion of its finding.
-5. **Act** on the score:
+4. **Complete the record.** Write the closing results into the run report, in a command of its own, then read the file back. For the current tip it must hold every ticket's evidence and findings, the Break findings with the evidence of their fixes, the closing `code-validate` table with the safety fact, and whether the change can be reversed. Start the evaluator only then.
+5. **Score** with an independent, read-only evaluator subagent. It applies the four criteria in the Criteria section of the `implement-spec` skill's `SKILL.md` (give it the absolute path where the harness installed that skill) to the whole run: it reads the spec, tickets, glossary, ADRs, the run report, the diff, and the commit history, and returns pass or fail per criterion, with evidence. It also audits every waiver: a justification that doesn't hold, or that hides a risk, fails the criterion of its finding.
+6. **Settle** the evaluator's findings: triage each one like a review finding, whatever the score, and record its disposition. When a criterion failed or a finding must be fixed, fix it through the Ticket unit, repeat steps 3 and 4, and score once more with a new evaluator. The second score is final: what it finds goes into the report without another round. When nothing the evaluator named can be fixed, the first score stands.
+7. **Act** on the final score:
 
    | Score | Action |
    |---|---|
@@ -71,7 +73,7 @@ When `implement-spec` reports:
    | those three pass, code standards fails | commits + push, with `git-sync` |
    | all four pass | commits + push + draft MR/PR, with `git-pr` |
 
-6. **Report**: complete the run report, then reply with a short summary, the action taken, and the Definition of done checklist.
+8. **Report**: add the final score and the action to the run report, then reply with a short summary, the action taken, and the Definition of done checklist.
 
 ## Publishing
 
@@ -92,9 +94,11 @@ branch · base → final commit · spec path
 ## Tickets          status, commit, criteria met, notes (fix-forward, conflicts)
 ## Evidence         code-validate tables: closing run + per ticket
 ## Findings         per ticket: code-review summary line; fixed, waived (with justification), unresolved
-                    Break: verified findings with repro and fix commit, unresolved, dropped count
+                    Break: verified findings with repro and fix commit, waived, unresolved,
+                    dropped (count and reasons)
+                    evaluator: each finding with its disposition
 ## Agent decisions  open points of the spec and the reading taken
-## Score            four criteria pass/fail with evidence, action taken
+## Score            each score: four criteria pass/fail with evidence; action taken
 ## Risks and pending
 ## Cleanup          commands to return to the recorded branch and delete the run's branch; in a
                     linked worktree (`git rev-parse --git-dir` differs from `--git-common-dir`),
