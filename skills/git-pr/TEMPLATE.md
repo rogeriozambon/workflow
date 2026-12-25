@@ -22,5 +22,5 @@ Use this structure when the repository has no template of its own. Fill every se
 
 ## Spec
 
-<The spec path and the tickets this MR/PR covers.>
+<What was asked for, in one or two sentences, then the acceptance criteria this MR/PR covers. Add the spec's path only when the branch holds the file: the reviewer can't open it otherwise.>
 ````

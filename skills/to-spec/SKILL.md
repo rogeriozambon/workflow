@@ -3,7 +3,7 @@ name: to-spec
 description: "Turn the current conversation into a spec and save it to the repository: no interview, just synthesis of what you've already discussed."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/to-spec"
-  changes: "Saves to docs/specs/<slug>/spec.md instead of publishing to an issue tracker; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; the shape and seams question is the only question; user stories sized to the change; Testing Decisions lists the agreed seams."
+  changes: "Saves to a folder the caller names, docs/specs/<slug>/ by default, instead of publishing to an issue tracker; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; the shape and seams question is the only question; user stories sized to the change; Testing Decisions lists the agreed seams and marks the project-wide decisions."
   adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/architect: the shapes step, sketching two and picking one before the seams."
 ---
 
@@ -19,7 +19,7 @@ This skill takes the current conversation context and codebase understanding and
 
 Check with the user, in one question, that the shape and these seams match their expectations. This is the only question you ask; everything else is synthesis.
 
-4. Write the spec using the template below and save it to `docs/specs/<slug>/spec.md`, where `<slug>` is the kebab-case name of the feature. Create the directory if needed; if the file already exists, ask before overwriting. Save only; don't publish it anywhere else.
+4. Write the spec using the template below and save it as `spec.md` in the folder the caller names, or in `docs/specs/<slug>/` when none is named, where `<slug>` is the kebab-case name of the feature. Create the directory if needed; if the file already exists, ask before overwriting. Save only; don't publish it anywhere else.
 
 <spec-template>
 
@@ -66,6 +66,8 @@ A list of testing decisions that were made. Include:
 - The seams under test, as agreed with the user in step 3
 - Which modules will be tested
 - Prior art for the tests (i.e. similar types of tests in the codebase)
+
+Mark as "project-wide" each decision that holds for the whole project, not only for this change.
 
 ## Out of Scope
 

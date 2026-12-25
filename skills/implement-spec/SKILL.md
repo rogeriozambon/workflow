@@ -3,11 +3,11 @@ name: implement-spec
 description: "Implement the result of /to-spec and /to-tickets in code: run the tickets as a task graph, inline or in subagents, one reviewed and validated commit per ticket."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/implement-spec"
-  changes: "Local fork, formerly named implement. No issue tracker, draft PR, or merger subagent: tickets live in docs/specs/<slug>/ and run one at a time on the current branch; model-invocable; inline or subagent by size, a subagent sharing the checkout and leaving its changes uncommitted; per-ticket review triaged by four criteria, with a disposition for every finding; code-validate before each commit, git-commit; the orchestrator reviews a subagent's changes and commits them only with their code-review summary line and code-validate table; blocked tickets stashed, fix-forward and spec contradictions handled; subagents report back instead of writing files; subagents get the skills directory."
+  changes: "Local fork, formerly named implement. No issue tracker, draft PR, or merger subagent: tickets live in a folder the caller names, docs/specs/<slug>/ by default, and run one at a time on the current branch; model-invocable; inline or subagent by size, a subagent sharing the checkout and leaving its changes uncommitted; per-ticket review triaged by four criteria, with a disposition for every finding; code-validate before each commit, git-commit; the orchestrator reviews a subagent's changes and commits them only with their code-review summary line and code-validate table; blocked tickets stashed, fix-forward and spec contradictions handled; subagents report back instead of writing files; subagents get the skills directory."
   adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/blast-radius: the safety fact in the Risk criterion; pstack/skills/interrogate: the rule on reproduced failures, changed to judge them by consequence."
 ---
 
-You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec. They live in `docs/specs/<slug>/` (`spec.md` and `tickets/`); if you weren't told which feature, ask.
+You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec. They live in the folder you were given, or in `docs/specs/<slug>/` (`spec.md` and `tickets/`); if you weren't told which feature, ask.
 
 The goal is the entire spec implemented on the current branch, one reviewed and validated commit per ticket, one ticket at a time. A ticket's **evidence** is its `code-review` summary line and its `code-validate` table, both for the content it commits. A ticket is committed only with its evidence.
 
@@ -17,7 +17,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 ## Steps
 
-1. Read the spec and tickets to understand the task graph. Note their absolute paths for the briefs.
+1. Read the spec and tickets to understand the task graph. Note their absolute paths for the briefs, with those of the glossary and ADRs when the project has them.
 
 2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
@@ -26,7 +26,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 4. Run the frontier one ticket at a time, in dependency order, through the **ticket unit** below, inline or in an **implementer subagent**, by size:
 
    - **Inline** for a ticket small enough to hold in one context and re-verify cheaply: typically a single file or a change of a few dozen lines. The implementer runs the whole unit and commits.
-   - **Subagent** when the ticket spans multiple files or modules. Start it with a fresh context window, in the same checkout, and wait for it before the next ticket starts. Its brief holds the absolute paths of the spec and its ticket, the branch and its tip commit, the validation commands, the absolute path of the directory where the harness installed the skills (this skill's folder and its siblings), and a pointer to the Ticket unit and Criteria sections of this skill's `SKILL.md`.
+   - **Subagent** when the ticket spans multiple files or modules. Start it with a fresh context window, in the same checkout, and wait for it before the next ticket starts. Its brief holds the absolute paths of the spec, its ticket, and the glossary and ADRs, the branch and its tip commit, the validation commands, the absolute path of the directory where the harness installed the skills (this skill's folder and its siblings), and a pointer to the Ticket unit and Criteria sections of this skill's `SKILL.md`.
 
    Small tickets run inline: a fresh context per tiny ticket costs more than the ticket.
 
@@ -50,7 +50,7 @@ The implementer, inline or a subagent, runs these in order. Run each skill named
 2. **Review** (inline) with `code-review`, passing the spec path and the exact files the ticket will commit. Triage each finding by the Criteria below. Re-review only the files a fix touched; after two fix rounds, record what remains as unresolved. The orchestrator reviews a subagent's changes instead (step 5).
 3. **Validate** with `code-validate`, for this ticket. When a step fails, go back to Build.
 4. **Verify** each acceptance criterion against the evidence.
-5. **Commit** (inline) with `git-commit` once Validate is green on the files you commit and Review has run on them. A subagent leaves its changes uncommitted for the orchestrator (step 5). A ticket whose deliverable is a document (spec, glossary, ADR) produces no commit: verify it against the document instead.
+5. **Commit** (inline) with `git-commit` once Validate is green on the files you commit and Review has run on them. A subagent leaves its changes uncommitted for the orchestrator (step 5). A ticket whose deliverable is a document is verified against the document instead of through Build and Validate. A planning document (spec, glossary, ADR) produces no commit; a document the repo keeps, such as `AGENTS.md`, gets one.
 6. **Report** as in step 8, with the files the ticket changed, to whoever started the ticket.
 
 **Fix-forward.** When a ticket must change code an earlier ticket delivered, make the change in the current commit, update the earlier ticket's tests in the same commit, and name the earlier ticket in the commit message. Earlier commits stay as they are.

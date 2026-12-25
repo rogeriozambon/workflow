@@ -17,7 +17,7 @@ A run is complete only when all of these exist:
 
 - [ ] the spec written by `to-spec`
 - [ ] the ticket files written by `to-tickets`
-- [ ] the run report, `.artifacts/<task>.md`
+- [ ] the run report, `report.md` in the run folder
 - [ ] (git only) one commit per ticket that changes code
 - [ ] the evidence of every ticket that changes code, in the run report: its `code-validate` table and (git only) its `code-review` summary line
 - [ ] (git only) the Break review of the whole branch, in the run report
@@ -26,14 +26,16 @@ The final reply states each item as done or missing. With an item missing, the r
 
 ## 1. Branch
 
-The run works in the checkout the session started in, on a branch of its own. When `git check-ignore -q .artifacts/` fails, first add `.artifacts/` to the repo's `.git/info/exclude`: the run report stays out of commits without touching `.gitignore`.
+The run works in the checkout the session started in, on a branch of its own.
+
+First, keep the run's documents out of git: add each of the lines `.artifacts/`, `GLOSSARY.md`, `GLOSSARY-MAP.md`, and `**/docs/adr/` that is missing to the file `git rev-parse --git-path info/exclude` prints. This works without touching `.gitignore`.
 
 Take the first case that holds:
 
 1. **Resumed run.** The current branch is this run's branch: stay on it, with whatever the run left in the tree.
 2. **Named branch.** The engineer names the branch to work on: use it.
 3. **Fresh branch.** The current branch is not the default branch and has no commits of its own (`git rev-list --count origin/<default>..HEAD` prints 0), such as the branch a worktree was just created with: adopt it, and take the task name from it.
-4. **New run.** Anything else: create `agent/<task>` from the remote's default branch, after `git fetch origin`. The task name is a short kebab-case name for the topic plus a short unique suffix, such as `invoice-export-3f9a1`; it also names the run report.
+4. **New run.** Anything else: create `agent/<task>` from the remote's default branch, after `git fetch origin`. The task name is a short kebab-case name for the topic plus a short unique suffix, such as `invoice-export-3f9a1`; it also names the run folder.
 
 In cases 3 and 4 the tree must be clean: when `git status --short` lists changes, stop and report them, because they belong to the engineer. In case 4, record the branch the checkout was on, for the report's Cleanup.
 
@@ -41,19 +43,26 @@ In cases 3 and 4 the tree must be clean: when `git status --short` lists changes
 
 ## 2. Plan
 
+The run's documents live in the **main checkout**, the first entry of `git worktree list`, even when the run works in a linked worktree (without git, the current directory): they are ignored, so a new worktree doesn't have them, and removing one would delete them.
+
+- **The run folder**, `.artifacts/<task>/`, holds what serves this run only: `spec.md`, `tickets/`, and `report.md`.
+- **The glossary and the ADRs** serve every run and stay where `domain-modeling` puts them. The ones the repo already tracks are the exception: use the copies in the checkout the run works in. Git has no copy of an ignored ADR, so when a new one replaces it, move the old one into the run folder instead of deleting it.
+
+Never stage these documents, and keep links to them out of committed files. Give their absolute paths to every skill and subagent that reads or writes them.
+
 1. When the topic points to external material (an issue, a merge request, a document, a link), read it first with the skill that handles that source.
 2. **Restate**, in your own words, the goal, the problem, and what would show the change is done. Work from whatever the run started from: the topic alone, or the material it points to. Name what that input leaves out and the plan needs. The step is done when the engineer confirms the restatement or corrects it.
 3. Invoke `grill-with-docs` with the topic and the confirmed restatement.
-4. Invoke `to-spec`. Its one question, on the shape it picked and the seams under test, goes to the engineer.
-5. Invoke `to-tickets` and get the engineer's approval of the breakdown.
+4. Invoke `to-spec` with the run folder. Its one question, on the shape it picked and the seams under test, goes to the engineer.
+5. Invoke `to-tickets` with the spec's path and get the engineer's approval of the breakdown. When the spec marks testing decisions as project-wide and the repo's `AGENTS.md` lacks them, include a ticket that adds them there: the spec stays out of the repo, and later reviews still need them.
 
-The documents these skills write (spec, tickets, glossary, ADRs) stay uncommitted unless the engineer commits them. Once the tickets are approved, carry on to the end without waiting for input.
+Once the tickets are approved, carry on to the end without waiting for input.
 
 ## 3. Implement
 
 The spec and the ticket files must exist; if they don't, go back to Plan.
 
-Invoke `implement-spec` with the spec's slug. From here to the end, take every step without asking. Where the spec leaves a point open, take the most conservative reading and record it under "Agent decisions".
+Invoke `implement-spec` with the run folder. From here to the end, take every step without asking. Where the spec leaves a point open, take the most conservative reading and record it under "Agent decisions".
 
 ## 4. Close
 
@@ -85,7 +94,7 @@ A spec contradiction reported by `implement-spec` and a rebase conflict in Close
 
 ## Run report
 
-`.artifacts/<task>.md`, written only by the orchestrator and updated whenever a ticket changes state. Leave out any section with nothing to say, except Evidence and Findings: they list every ticket that changes code, with `none` when its review found nothing and `not run` for a step that didn't run.
+`report.md` in the run folder, written only by the orchestrator and updated whenever a ticket changes state. Leave out any section with nothing to say, except Evidence and Findings: they list every ticket that changes code, with `none` when its review found nothing and `not run` for a step that didn't run.
 
 ```
 # <task> · <action taken>
@@ -97,12 +106,14 @@ branch · base → final commit · spec path
                     Break: verified findings with repro and fix commit, waived, unresolved,
                     dropped (count and reasons)
                     evaluator: each finding with its disposition
-## Agent decisions  open points of the spec and the reading taken
+## Agent decisions  open points of the spec and the reading taken; each change to the spec or a ticket
+                    after the approval, with what it said before
 ## Score            each score: four criteria pass/fail with evidence; action taken
 ## Risks and pending
 ## Cleanup          commands to return to the recorded branch and delete the run's branch; in a
                     linked worktree (`git rev-parse --git-dir` differs from `--git-common-dir`),
-                    to remove the worktree and delete its branch; and what each would delete
+                    to remove the worktree and delete its branch; and what each would delete. Uncommitted
+                    edits to a tracked glossary or ADR: the next run stops on them
 ```
 
 ## Writing

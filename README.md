@@ -7,7 +7,7 @@ Agent skills that take a software change from a topic to a draft merge request. 
 `/workflow <topic>` runs four phases:
 
 1. **Branch.** The run starts from a clean checkout and works on its own `agent/<task>` branch, or on the worktree's branch when you start it in one.
-2. **Plan, with you.** The agent restates the goal, the problem, and what would show the change is done, and you confirm or correct it. `grill-with-docs` then interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes `docs/specs/<slug>/spec.md` and asks one question: whether the shape it picked for the change, and the seams to test at, are right. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
+2. **Plan, with you.** The agent restates the goal, the problem, and what would show the change is done, and you confirm or correct it. `grill-with-docs` then interviews you one question at a time, recording the glossary and ADRs as terms and decisions settle. `to-spec` writes the spec and asks one question: whether the shape it picked for the change, and the seams to test at, are right. `to-tickets` splits the spec into tracer-bullet tickets, and you approve the breakdown.
 3. **Implement, on its own.** `implement-spec` runs the tickets as a task graph, one at a time, inline or in a subagent that shares the checkout. Each ticket is built with `tdd`, reviewed with `code-review`, validated with `code-validate`, and committed with `git-commit`. `code-validate` shows each acceptance criterion's check going red at least once and, when the repo has a verification skill, drives the criterion on the running app. The orchestrator reviews each subagent's changes before committing them, and a ticket is committed only with its review and its validation on record.
 4. **Close, on its own.** `git-sync` rebases the branch. `code-review` sends two adversaries to break it and keeps only the failures a rerun reproduces; those that touch data, money, or security, or that normal use reaches, get a fix. `code-validate` checks the whole branch and proves the one fact the change is safe because of, and an independent evaluator subagent scores the run from the completed report. When the score fails on something that can be fixed, the agent fixes it and a new evaluator scores once more. The final score picks the action:
 
@@ -28,7 +28,16 @@ Zero findings count only from a review that ran. A ticket with no review on reco
 
 Review findings go through triage: a finding that touches any criterion gets fixed, a security finding is never waived, and a style finding may be waived with a written justification. A failure that a run reproduced is judged by its consequence: it gets fixed when it affects data, money, or security, or when normal use reaches it, and waived otherwise, with who can reach it and what they would see. Every finding ends as fixed, waived, or unresolved.
 
-Each run leaves one report, `.artifacts/<task>.md`, with the tickets, the evidence (exact commands and real output), the findings, the decisions the agent took, and the score.
+Each run leaves one report, with the tickets, the evidence (exact commands and real output), the findings, the decisions the agent took, and the score.
+
+The run's documents stay out of git. The workflow lists them in the clone's `.git/info/exclude` and keeps them in the main checkout, even when the run works in a worktree:
+
+| Documents | Place | Serve |
+|---|---|---|
+| spec, tickets, run report | `.artifacts/<task>/` | one run |
+| glossary, ADRs | `GLOSSARY.md`, `docs/adr/` | every run in the project |
+
+To commit a new glossary or ADR yourself, use `git add -f`. Testing rules that hold for the whole project go to `AGENTS.md`, through a ticket.
 
 Merging, approving, marking a draft ready, force pushes, popping or dropping a stash, deleting the run's branch, and removing a worktree stay with the engineer.
 
@@ -55,7 +64,7 @@ Merging, approving, marking a draft ready, force pushes, popping or dropping a s
 | Optional | `create-verification-skill` | generates the repo's `verify-<app>` skill, which `code-validate` drives for the live check; you invoke it (see Usage) | pstack, fork |
 | Optional | `maintain-verification-skill` | audits a `verify-<app>` skill against the app and ships proven corrections; you invoke it (see Usage) | pstack, fork |
 
-The Matt Pocock forks drop the upstream coupling to an issue tracker: specs and tickets live as files under `docs/specs/<slug>/`. The pstack forks verify deterministic flows (scripts, mock stubs, a scenario matrix) instead of user journeys. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
+The Matt Pocock forks drop the upstream coupling to an issue tracker: specs and tickets live as files, under `docs/specs/<slug>/` unless the caller names another folder. The pstack forks verify deterministic flows (scripts, mock stubs, a scenario matrix) instead of user journeys. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
 
 ## Install
 

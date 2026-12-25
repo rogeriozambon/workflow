@@ -3,7 +3,7 @@ name: to-tickets
 description: "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges: edges as text, one file per ticket next to the spec."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/to-tickets"
-  changes: "Writes one file per ticket under docs/specs/<slug>/tickets/ instead of publishing to a tracker; reads the spec from docs/specs/<slug>/spec.md; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; stack-neutral slice wording; no triage status line."
+  changes: "Writes one file per ticket in a tickets/ folder next to the spec, under docs/specs/<slug>/ by default, instead of publishing to a tracker; reads the spec from the path given or docs/specs/<slug>/spec.md; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; stack-neutral slice wording; no triage status line."
 ---
 
 # To Tickets
@@ -57,7 +57,7 @@ Iterate until the user approves the breakdown.
 
 ### 5. Write the tickets
 
-Write one file per ticket at `docs/specs/<slug>/tickets/<NN>-<ticket-slug>.md`, next to the spec and using the same `<slug>`. Number the files from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
+Write one file per ticket at `tickets/<NN>-<ticket-slug>.md` in the folder that holds the spec. Without a spec file, use the folder the caller names, or `docs/specs/<slug>/` when none is named. Number the files from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
 
 <ticket-template>
 
