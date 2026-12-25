@@ -11,6 +11,8 @@ metadata:
 
 The engineer plans and decides; the agent branches, implements, reviews, and reports. Every run takes the same steps, each sized to the work.
 
+Invoking this workflow is the engineer's request for every subagent its steps and skills call for: implementers, reviewers, Break adversaries, and the evaluator. Start them without asking. A review or Break done by the agent that wrote the code doesn't count as one.
+
 ## Definition of done
 
 A run is complete only when all of these exist:
