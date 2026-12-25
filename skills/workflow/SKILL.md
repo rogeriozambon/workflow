@@ -34,7 +34,7 @@ Take the first case that holds:
 
 1. **Resumed run.** The current branch is this run's branch: stay on it, with whatever the run left in the tree.
 2. **Named branch.** The engineer names the branch to work on: use it.
-3. **Fresh branch.** The current branch is not the default branch and has no commits of its own (`git rev-list --count origin/<default>..HEAD` prints 0), such as the branch a worktree was just created with: adopt it, and take the task name from it.
+3. **Fresh branch.** The current branch is not the default branch and has no commits of its own (`git rev-list --count origin/<default>..HEAD` prints 0), such as the branch a worktree was just created with, and nothing shows that it belongs to other work: its name fits the topic, or is one the harness generated for a new worktree. Adopt it, and take the task name from it.
 4. **New run.** Anything else: create `agent/<task>` from the remote's default branch, after `git fetch origin`. The task name is a short kebab-case name for the topic plus a short unique suffix, such as `invoice-export-3f9a1`; it also names the run folder.
 
 In cases 3 and 4 the tree must be clean: when `git status --short` lists changes, stop and report them, because they belong to the engineer. In case 4, record the branch the checkout was on, for the report's Cleanup.
