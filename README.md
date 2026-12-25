@@ -28,7 +28,7 @@ An acceptance criterion counts as met only when its check ran green and was seen
 
 Review findings go through triage: a finding that touches any criterion gets fixed, a security finding is never waived, and a style finding may be waived with a written justification. A failure that a run reproduced is judged by its consequence: it gets fixed when it affects data, money, or security, or when normal use reaches it, and waived otherwise, with who can reach it and what they would see. Every finding ends as fixed, waived, or unresolved.
 
-Each run leaves one report, with the tickets, the evidence (exact commands and real output), the findings, the decisions the agent took, and the score. Its `Now` line says what the agent is doing while the run goes on.
+Each run leaves one report, with the tickets, the evidence (exact commands and real output), the findings, the decisions the agent took, and the score.
 
 The run's documents stay out of git. The workflow lists them in the clone's `.git/info/exclude` and keeps them in the main checkout, even when the run works in a worktree:
 

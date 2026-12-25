@@ -96,12 +96,9 @@ A spec contradiction reported by `implement-spec` and a rebase conflict in Close
 
 `report.md` in the run folder, written only by the orchestrator and updated whenever a ticket changes state. Leave out any section with nothing to say, except Evidence and Findings: they list every ticket that changes code, with `none` when its review found nothing and `not run` for a step that didn't run.
 
-At each change of stage (a ticket starts, or a step of Close), say in one line what starts, which ticket of how many, and what was committed last. Keep the same line up to date as `Now` in the run report, so the engineer can follow the run from the file.
-
 ```
 # <task> · <action taken>
 branch · base → final commit · spec path
-Now: <stage> · ticket <n> of <m> · last commit <sha> <subject>     (at the end: finished, or stopped and why)
 
 ## Tickets          status, commit, criteria met, notes (fix-forward, conflicts)
 ## Evidence         code-validate tables: closing run + per ticket
