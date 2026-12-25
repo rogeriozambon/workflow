@@ -25,7 +25,9 @@ Done when you hold the commands for the build, the tests, and lint, plus type ch
 
 Prove each acceptance criterion with the evidence that shows it: a test, with its name and result, or a command run against the change, with its real output.
 
-Show that each criterion's check can go **red**: the red run kept from test-first work, or a mutation of the code that turns the check red, reverted before you go on. A check never seen red proves nothing about the criterion; report it as "never red".
+Show that each criterion's check can go **red**: the red run kept from test-first work, or a mutation of the code that turns the check red. A check never seen red proves nothing about the criterion; report it as "never red".
+
+Mutate a throwaway copy, and leave the checkout as it is: an interrupted run would leave the mutation there, among uncommitted work. Make the copy with `git worktree add --detach <tmp-dir> HEAD`, in a temporary directory outside the checkout, and bring the uncommitted changes and untracked files into it (without git, copy the tree). Whoever makes the copy removes it, with `git worktree remove --force <tmp-dir>`, once the red run is recorded. When the removal fails, name the path under the report's table.
 
 A criterion with behaviour a caller observes (an endpoint, a command, a message, a screen) also gets a **live** check: drive it on the running app with the repo's verification skill, and record what the app returned or stored. Invoke that skill when the harness loaded it; otherwise read its `SKILL.md` and follow it. The test stays as the second proof. Without a verification skill, the live check is "not executed: no verification skill".
 
