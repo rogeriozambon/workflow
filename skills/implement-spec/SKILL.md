@@ -49,7 +49,7 @@ The implementer, inline or a subagent, runs these in order. Run each skill named
 1. **Build** with `tdd`, at the seams the spec lists. A seam the spec doesn't cover blocks the ticket.
 2. **Review** (inline) with `code-review`, passing the spec path and the exact files the ticket will commit. Triage each finding by the Criteria below. Re-review only the files a fix touched; after two fix rounds, record what remains as unresolved. The orchestrator reviews a subagent's changes instead (step 5).
 3. **Validate** with `code-validate`, for this ticket. When a step fails, go back to Build.
-4. **Verify** each acceptance criterion against the evidence.
+4. **Verify** each acceptance criterion against the evidence, by "Criterion met" in the Criteria below.
 5. **Commit** (inline) with `git-commit` once Validate is green on the files you commit and Review has run on them. A subagent leaves its changes uncommitted for the orchestrator (step 5). A ticket whose deliverable is a document is verified against the document instead of through Build and Validate. A planning document (spec, glossary, ADR) produces no commit; a document the repo keeps, such as `AGENTS.md`, gets one.
 6. **Report** as in step 8, with the files the ticket changed, to whoever started the ticket.
 
@@ -75,5 +75,7 @@ Four criteria judge each review finding during triage, and a whole run when some
 **Reproduced failures.** A failure that a run reproduced is judged by its consequence instead. Fix it when it corrupts or loses data, moves money wrongly, or opens a security hole, however rare it is, or when valid input or normal use reaches it: it then bears on objective, and one left unresolved fails it. Any other may be waived: record who can reach it and what they would see. That the spec doesn't mention it is not a reason to waive it.
 
 **Disposition.** Every finding ends as fixed, waived, or unresolved, whoever reported it, and one with no disposition counts as unresolved. A reproduced failure that won't be fixed is a waiver, with its reason, whatever else it is called.
+
+**Criterion met.** An acceptance criterion is met when its check ran green and was seen red; a missing live check alone doesn't fail it. One whose only proof is "not executed" or "never red" is not met. Proof that can exist only after the branch is pushed, such as its first CI run, is the exception: the criterion is met when the same commands pass locally, and the report lists it as pending. A document's criterion is met when the document says what it asks for.
 
 **No evidence, no pass.** When a whole run is scored, a ticket that changed code needs its evidence. Without its `code-review` summary line it fails spec adherence and code standards; without its `code-validate` table it fails spec adherence, objective, and code standards. A review that never ran has no findings, and that is not a clean review.

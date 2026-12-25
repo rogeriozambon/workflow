@@ -72,7 +72,7 @@ When `implement-spec` reports:
 2. **Break** the whole branch with `code-review`, Break axis only, from the merge base with the default branch, with the spec path. Triage each verified finding by the Criteria section of `implement-spec`. Fix the ones that must be fixed through its Ticket unit, with the finding's repro as the red test, and name in the commit message the ticket whose code the fix changes. After one fix round, a must-fix finding that still reproduces stays unresolved.
 3. **Validate** the whole branch with `code-validate`.
 4. **Complete the record.** Write the closing results into the run report, in a command of its own, then read the file back. For the current tip it must hold every ticket's evidence and findings, the Break findings with the evidence of their fixes, the closing `code-validate` table with the safety fact, and whether the change can be reversed. Start the evaluator only then.
-5. **Score** with an independent, read-only evaluator subagent. It applies the four criteria in the Criteria section of the `implement-spec` skill's `SKILL.md` (give it the absolute path where the harness installed that skill) to the whole run: it reads the spec, tickets, glossary, ADRs, the run report, the diff, and the commit history, and returns pass or fail per criterion, with evidence. It also audits every waiver: a justification that doesn't hold, or that hides a risk, fails the criterion of its finding.
+5. **Score** with an independent, read-only evaluator subagent. It applies the four criteria in the Criteria section of the `implement-spec` skill's `SKILL.md` (give it the absolute path where the harness installed that skill) to the whole run: it reads the spec, tickets, glossary, ADRs, the run report, the diff, and the commit history, and returns pass or fail per criterion, with evidence. Give it paths and commits only: anything that explains the run belongs in the run report. It also audits every waiver: a justification that doesn't hold, or that hides a risk, fails the criterion of its finding.
 6. **Settle** the evaluator's findings: triage each one like a review finding, whatever the score, and record its disposition. When a criterion failed or a finding must be fixed, fix it through the Ticket unit, repeat steps 3 and 4, and score once more with a new evaluator. The second score is final: what it finds goes into the report without another round. When nothing the evaluator named can be fixed, the first score stands.
 7. **Act** on the final score:
 
@@ -96,9 +96,12 @@ A spec contradiction reported by `implement-spec` and a rebase conflict in Close
 
 `report.md` in the run folder, written only by the orchestrator and updated whenever a ticket changes state. Leave out any section with nothing to say, except Evidence and Findings: they list every ticket that changes code, with `none` when its review found nothing and `not run` for a step that didn't run.
 
+At each change of stage (a ticket starts, or a step of Close), say in one line what starts, which ticket of how many, and what was committed last. Keep the same line up to date as `Now` in the run report, so the engineer can follow the run from the file.
+
 ```
 # <task> · <action taken>
 branch · base → final commit · spec path
+Now: <stage> · ticket <n> of <m> · last commit <sha> <subject>     (at the end: finished, or stopped and why)
 
 ## Tickets          status, commit, criteria met, notes (fix-forward, conflicts)
 ## Evidence         code-validate tables: closing run + per ticket
