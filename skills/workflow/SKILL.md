@@ -54,7 +54,7 @@ Never stage these documents, and keep links to them out of committed files. Give
 2. **Restate**, in your own words, the goal, the problem, and what would show the change is done. Work from whatever the run started from: the topic alone, or the material it points to. Name what that input leaves out and the plan needs. The step is done when the engineer confirms the restatement or corrects it.
 3. Invoke `grill-with-docs` with the topic and the confirmed restatement.
 4. Invoke `to-spec` with the run folder. Its one question, on the shape it picked and the seams under test, goes to the engineer.
-5. Invoke `to-tickets` with the spec's path and get the engineer's approval of the breakdown. When the spec marks testing decisions as project-wide and the repo's `AGENTS.md` lacks them, include a ticket that adds them there: the spec stays out of the repo, and later reviews still need them.
+5. Invoke `to-tickets` with the spec's path and get the engineer's approval of the breakdown. When the spec marks testing decisions as project-wide and the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or whichever it has) lack them, include a ticket that adds them there: the spec stays out of the repo, and later reviews still need them. With no such file, the ticket creates `AGENTS.md`. Name in the breakdown every file the ticket creates.
 
 Once the tickets are approved, carry on to the end without waiting for input.
 
@@ -99,6 +99,7 @@ A spec contradiction reported by `implement-spec` and a rebase conflict in Close
 ```
 # <task> · <action taken>
 branch · base → final commit · spec path
+Planning documents (spec, tickets, glossary, ADRs) stay out of git on purpose.
 
 ## Tickets          status, commit, criteria met, notes (fix-forward, conflicts)
 ## Evidence         code-validate tables: closing run + per ticket

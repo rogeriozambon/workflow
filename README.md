@@ -37,7 +37,7 @@ The run's documents stay out of git. The workflow lists them in the clone's `.gi
 | spec, tickets, run report | `.artifacts/<task>/` | one run |
 | glossary, ADRs | `GLOSSARY.md`, `docs/adr/` | every run in the project |
 
-To commit a new glossary or ADR yourself, use `git add -f`. Testing rules that hold for the whole project go to `AGENTS.md`, through a ticket.
+To commit a new glossary or ADR yourself, use `git add -f`. Testing rules that hold for the whole project go to the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or whichever it has), through a ticket you approve.
 
 Merging, approving, marking a draft ready, force pushes, popping or dropping a stash, deleting the run's branch, and removing a worktree stay with the engineer.
 
