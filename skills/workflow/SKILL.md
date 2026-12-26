@@ -11,7 +11,7 @@ metadata:
 
 The engineer plans and decides; the agent branches, implements, reviews, and reports. Every run takes the same steps, each sized to the work.
 
-Invoking this workflow is the engineer's request for every subagent its steps and skills call for: implementers, reviewers, Break adversaries, and the evaluator. Start them without asking. A review or Break done by the agent that wrote the code doesn't count as one.
+Invoking this workflow is the engineer's request for every subagent its steps and skills call for: the one that breaks the spec, implementers, reviewers, Break adversaries, and the evaluator. Start them without asking. A review or Break done by the agent that wrote the code doesn't count as one.
 
 ## Definition of done
 
@@ -56,7 +56,8 @@ Never stage these documents, and keep links to them out of committed files. Give
 2. **Restate**, in your own words, the goal, the problem, and what would show the change is done. Work from whatever the run started from: the topic alone, or the material it points to. Name what that input leaves out and the plan needs. The step is done when the engineer confirms the restatement or corrects it.
 3. Invoke `grill-with-docs` with the topic and the confirmed restatement.
 4. Invoke `to-spec` with the run folder. Its one question, on the shape it picked and the seams under test, goes to the engineer.
-5. Invoke `to-tickets` with the spec's path and get the engineer's approval of the breakdown. When the spec marks testing decisions as project-wide and the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or whichever it has) lack them, include a ticket that adds them there: the spec stays out of the repo, and later reviews still need them. With no such file, the ticket creates `AGENTS.md`. Name in the breakdown every file the ticket creates.
+5. **Break the spec.** Start one read-only subagent with the paths of the spec, the glossary, and the code, and one question: if someone implements this spec to the letter, in what situation does someone lose money or data, or get stuck with no way out? It traces each rule against what the code already does, including calls made at the same moment or later, and reports at most five concrete situations: the steps, the spec line or the silence behind them, and who loses what. Bring each one to the engineer with a recommendation, and write the decision into the spec.
+6. Invoke `to-tickets` with the spec's path and get the engineer's approval of the breakdown. When the spec marks testing decisions as project-wide and the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or whichever it has) lack them, include a ticket that adds them there: the spec stays out of the repo, and later reviews still need them. With no such file, the ticket creates `AGENTS.md`. Name in the breakdown every file the ticket creates.
 
 Once the tickets are approved, carry on to the end without waiting for input.
 
