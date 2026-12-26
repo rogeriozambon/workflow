@@ -22,7 +22,7 @@ The four criteria, defined once in `implement-spec`:
 - **Spec adherence**: every acceptance criterion met, nothing out of scope, no open contradiction with the spec.
 - **Objective**: the spec's problem solved end to end; the build and the tests pass, and the evidence shows the behaviour.
 - **Code standards**: the repo's documented standards and its lint hold; every standards finding is fixed or waived with a sound reason.
-- **Risk**: business and engineering risks are stated, none is open, no waiver hides one, and the change's safety fact is proven or its gap justified.
+- **Risk**: business and engineering risks are stated, none is open except the ones you accepted in the spec, no waiver hides one, and the change's safety fact is proven or its gap justified.
 
 An acceptance criterion counts as met only when its check ran green and was seen red. Zero findings count only from a review that ran. A ticket with no review on record fails spec adherence and code standards, and one with no validation also fails objective.
 
