@@ -53,7 +53,7 @@ The implementer, inline or a subagent, runs these in order. Run each skill named
 5. **Commit** (inline) with `git-commit` once Validate is green on the files you commit and Review has run on them. A subagent leaves its changes uncommitted for the orchestrator (step 5). A ticket whose deliverable is a document is verified against the document instead of through Build and Validate. A planning document (spec, glossary, ADR) produces no commit; a document the repo keeps, such as `AGENTS.md`, gets one.
 6. **Report** as in step 8, with the files the ticket changed, to whoever started the ticket.
 
-**Fix-forward.** When a ticket must change code an earlier ticket delivered, make the change in the current commit, update the earlier ticket's tests in the same commit, and name the earlier ticket in the commit message. Earlier commits stay as they are.
+**Fix-forward.** When a ticket must change code an earlier ticket delivered, make the change in the current commit, update the earlier ticket's tests in the same commit, and name the earlier ticket in the commit message. Earlier commits stay as they are. A fix made after the last ticket is a commit of its own, so its ticket ends with more than one.
 
 **Blocked ticket.** The tests stay red, a must-fix finding stays unresolved, a seam is missing, or the evidence stays missing. Set its changes aside with `git stash push --include-untracked -m "blocked ticket <NN>" -- <the ticket's files>` and name the stash in the report, so the next ticket starts from the last commit. Skip the ticket and every ticket that depends on it, and continue with the rest of the frontier.
 

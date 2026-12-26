@@ -20,7 +20,7 @@ A run is complete only when all of these exist:
 - [ ] the spec written by `to-spec`
 - [ ] the ticket files written by `to-tickets`
 - [ ] the run report, `report.md` in the run folder
-- [ ] (git only) one commit per ticket that changes code
+- [ ] (git only) at least one commit per ticket that changes code; a fix made in Close is a commit of its own, and earlier commits stay as they are
 - [ ] the evidence of every ticket that changes code, in the run report: its `code-validate` table and (git only) its `code-review` summary line
 - [ ] (git only) the Break review of the whole branch, in the run report
 
