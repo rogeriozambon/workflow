@@ -7,5 +7,4 @@ description: "Commit changes with the user's conventions: staging by explicit pa
 
 1. **Stage** each file the change touched by its path (`git add <path>...`). Read `git diff --cached` to confirm the commit holds exactly that change.
 2. **Write the message** in Conventional Commits: `type(scope): description`, in the imperative, with `!` after the type or scope for a breaking change. Add a body only to explain why. Write it in English unless the user asked for another language.
-3. **Check the message** against the patterns of `unslop`.
-4. **Commit**, and reply with the hash and the subject.
+3. **Commit**, and reply with the hash and the subject.

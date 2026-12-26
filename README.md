@@ -59,7 +59,7 @@ Merging, approving, marking a draft ready, force pushes, popping or dropping a s
 | Implement | `git-commit` | one Conventional Commits commit per ticket | local |
 | Close | `git-sync` | rebase onto the default branch; push when the score allows | local |
 | Close | `git-pr` | draft MR/PR through `glab` or `gh` | local + pstack passage |
-| Writing | `unslop` | checks commit messages and the run report for AI tells | local |
+| Writing | `unslop` | checks the run report for AI tells | local |
 | Optional | `git-worktree` | creates a worktree to run `/workflow` in; you invoke it (see Usage) | local |
 | Optional | `create-verification-skill` | generates the repo's `verify-<app>` skill, which `code-validate` drives for the live check; you invoke it (see Usage) | pstack, fork |
 | Optional | `maintain-verification-skill` | audits a `verify-<app>` skill against the app and ships proven corrections; you invoke it (see Usage) | pstack, fork |
