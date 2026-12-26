@@ -20,7 +20,7 @@ A run is complete only when all of these exist:
 - [ ] the spec written by `to-spec`
 - [ ] the ticket files written by `to-tickets`
 - [ ] the run report, `report.md` in the run folder
-- [ ] (git only) at least one commit per ticket that changes code; a fix made in Close is a commit of its own, and earlier commits stay as they are
+- [ ] (git only) at least one commit per ticket that changes code
 - [ ] the evidence of every ticket that changes code, in the run report: its `code-validate` table and (git only) its `code-review` summary line
 - [ ] (git only) the Break review of the whole branch, in the run report
 
@@ -30,7 +30,7 @@ The final reply states each item as done or missing. With an item missing, the r
 
 The run works in the checkout the session started in, on a branch of its own.
 
-First, keep the run's documents out of git: add each of the lines `.artifacts/`, `GLOSSARY.md`, `GLOSSARY-MAP.md`, and `**/docs/adr/` that is missing to the file `git rev-parse --git-path info/exclude` prints. This works without touching `.gitignore`.
+First, keep the run's documents out of git: add each missing line of `.artifacts/`, `GLOSSARY.md`, `GLOSSARY-MAP.md`, and `**/docs/adr/` to the file `git rev-parse --git-path info/exclude` prints.
 
 Take the first case that holds:
 
@@ -45,12 +45,10 @@ In cases 3 and 4 the tree must be clean: when `git status --short` lists changes
 
 ## 2. Plan
 
-The run's documents live in the **main checkout**, the first entry of `git worktree list`, even when the run works in a linked worktree (without git, the current directory): they are ignored, so a new worktree doesn't have them, and removing one would delete them.
+The run's documents live in the **main checkout**, the first entry of `git worktree list` (without git, the current directory), even when the run works in a linked worktree: removing that one would delete them. Never stage them, and give their absolute paths to every skill and subagent that uses them.
 
-- **The run folder**, `.artifacts/<task>/`, holds what serves this run only: `spec.md`, `tickets/`, and `report.md`.
-- **The glossary and the ADRs** serve every run and stay where `domain-modeling` puts them. The ones the repo already tracks are the exception: use the copies in the checkout the run works in. Git has no copy of an ignored ADR, so when a new one replaces it, move the old one into the run folder instead of deleting it.
-
-Never stage these documents, and keep links to them out of committed files. Give their absolute paths to every skill and subagent that reads or writes them.
+- **The run folder**, `.artifacts/<task>/`, for this run only: `spec.md`, `tickets/`, and `report.md`.
+- **The glossary and the ADRs**, for every run, where `domain-modeling` puts them. When the repo tracks one, use the copy in the checkout the run works in. When a new ADR replaces an ignored one, move the old one into the run folder: git has no copy of it.
 
 1. When the topic points to external material (an issue, a merge request, a document, a link), read it first with the skill that handles that source.
 2. **Restate**, in your own words, the goal, the problem, and what would show the change is done. Work from whatever the run started from: the topic alone, or the material it points to. Name what that input leaves out and the plan needs. The step is done when the engineer confirms the restatement or corrects it.
