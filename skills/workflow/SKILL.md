@@ -69,10 +69,12 @@ Invoke `implement-spec` with the run folder and this rule for the files it commi
 
 ## 4. Close
 
+A **fix round** in Close is the fix, one review of it by separate agents, and the corrections that review calls for. There is one after the Break and one after the first score, in place of the Ticket unit's two; what still needs fixing then is unresolved.
+
 When `implement-spec` reports:
 
 1. **Rebase** onto the remote's default branch with `git-sync`. On a conflict, stop and report.
-2. **Break** the whole branch with `code-review`, Break axis only, from the merge base with the default branch, with the spec path. Triage each verified finding by the Criteria section of `implement-spec`. Fix the ones that must be fixed through its Ticket unit, with the finding's repro as the red test, and name in the commit message the ticket whose code the fix changes. After one fix round, a must-fix finding that still reproduces stays unresolved.
+2. **Break** the whole branch with `code-review`, Break axis only, from the merge base with the default branch, with the spec path. Triage each verified finding by the Criteria section of `implement-spec`. Fix the ones that must be fixed through its Ticket unit, with the finding's repro as the red test, and name in the commit message the ticket whose code the fix changes.
 3. **Validate** the whole branch with `code-validate`.
 4. **Complete the record.** Write the closing results into the run report, in a command of its own, then read the file back. For the current tip it must hold every ticket's evidence and findings, the Break findings with the evidence of their fixes, the closing `code-validate` table with the safety fact, and whether the change can be reversed. Start the evaluator only then.
 5. **Score** with an independent, read-only evaluator subagent. It applies the four criteria in the Criteria section of the `implement-spec` skill's `SKILL.md` (give it the absolute path where the harness installed that skill) to the whole run: it reads the spec, tickets, glossary, ADRs, the run report, the diff, and the commit history, and returns pass or fail per criterion, with evidence. Tell it to judge only by that section, because the rest of the file instructs the implementer. Besides that, give it paths and commits only: anything that explains the run belongs in the run report. It also audits every waiver: a justification that doesn't hold, or that hides a risk, fails the criterion of its finding.
