@@ -18,11 +18,13 @@ Invoking this workflow is the engineer's request for every subagent its steps an
 A run is complete only when all of these exist:
 
 - [ ] the spec written by `to-spec`
+- [ ] the spec read by the subagent that breaks it, with the decision on each situation it found written into the spec
 - [ ] the ticket files written by `to-tickets`
 - [ ] the run report, `report.md` in the run folder
 - [ ] (git only) at least one commit per ticket that changes code
 - [ ] the evidence of every ticket that changes code, in the run report: its `code-validate` table and (git only) its `code-review` summary line
 - [ ] (git only) the Break review of the whole branch, in the run report
+- [ ] the final score by the evaluator, pass or fail, in the run report
 
 The final reply states each item as done or missing. With an item missing, the run is not finished.
 
