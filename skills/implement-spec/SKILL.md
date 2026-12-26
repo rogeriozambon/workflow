@@ -76,6 +76,8 @@ Four criteria judge each review finding during triage, and a whole run when some
 
 **Disposition.** Every finding ends as fixed, waived, or unresolved, whoever reported it, and one with no disposition counts as unresolved. Those are the only three. A Break candidate that its rerun didn't reproduce, or whose output is what a spec line asks for, isn't a finding: list it as dropped, with the reason. A reviewer's scope note is a finding too: when the behaviour contradicts the spec, it bears on spec adherence. A reproduced failure that won't be fixed is a waiver, with its reason, whatever else it is called.
 
+**Reasons.** The reason for a waiver, a drop, or an agent decision says how far its proof got, as the safety fact does: ran, pointed, or unproven. An unproven reason can't set aside a reproduced failure, or anything that touches data, money, or security.
+
 **Criterion met.** An acceptance criterion is met when its check ran green and was seen red; a missing live check alone doesn't fail it. One whose only proof is "not executed" or "never red" is not met. Proof that can exist only after the branch is pushed, such as its first CI run, is the exception: the criterion is met when the same commands pass locally, and the report lists it as pending. A document's criterion is met when the document says what it asks for.
 
 **No evidence, no pass.** When a whole run is scored, a ticket that changed code needs its evidence. Without its `code-review` summary line it fails spec adherence and code standards; without its `code-validate` table it fails spec adherence, objective, and code standards. A review that never ran has no findings, and that is not a clean review.
