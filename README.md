@@ -91,6 +91,12 @@ Requirements:
 
 Only you can start a run: `/workflow` is not model-invoked.
 
+### When to use it
+
+Every run goes through the whole plan, a review by separate agents, the break, and the score, whatever the size of the change. Choose by what a mistake would cost, not by the number of lines: ten lines in a refund deserve a run.
+
+For a change that is small and easy to undo, call the skills you need on their own, such as `tdd`, `code-review`, and `git-pr`.
+
 ### On your checkout
 
 This is the default. One run per checkout at a time.
