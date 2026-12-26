@@ -3,7 +3,7 @@ name: to-tickets
 description: "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges: edges as text, one file per ticket next to the spec."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/to-tickets"
-  changes: "Writes one file per ticket in a tickets/ folder next to the spec, under docs/specs/<slug>/ by default, instead of publishing to a tracker; reads the spec from the path given or docs/specs/<slug>/spec.md; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; stack-neutral slice wording; no triage status line; the breakdown shows the acceptance criteria the conversation hasn't settled."
+  changes: "Writes one file per ticket in a tickets/ folder next to the spec, under docs/specs/<slug>/ by default, instead of publishing to a tracker; reads the spec from the path given or docs/specs/<slug>/spec.md; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; stack-neutral slice wording; no triage status line; the breakdown shows each rule the user never stated or approved."
 ---
 
 # To Tickets
@@ -41,12 +41,12 @@ Give each ticket its **blocking edges**: the other tickets that must complete be
 
 ### 4. Quiz the user
 
-Draft each ticket's acceptance criteria before you present the list, so that **New criteria** comes from comparing them with the conversation. Present the proposed breakdown as a numbered list. For each ticket, show:
+Present the proposed breakdown as a numbered list. For each ticket, show:
 
 - **Title**: short descriptive name
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
-- **New criteria**: the acceptance criteria this conversation hasn't settled yet, or "none"
+- **New criteria**: every rule of this ticket that the user never stated or approved in an answer, or "none". The spec is your own writing, not their answer: a rule that only the spec holds is new
 
 Ask the user:
 
