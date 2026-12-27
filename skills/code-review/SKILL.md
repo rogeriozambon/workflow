@@ -3,7 +3,7 @@ name: code-review
 description: "Review changes along two axes, Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating spec asked for?), plus Break on request (adversaries try to break the change, and only failures a rerun reproduces count). Reviews the uncommitted work by default, or the changes since a fixed point (commit, branch, tag, or merge-base), optionally limited to a list of files. Runs the reviews in parallel sub-agents and reports them side by side. Use when the user wants to review work-in-progress changes or a branch, asks to \"review since X\", or asks to break a change."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/code-review"
-  changes: "No issue tracker: the spec comes from a path or the repo's docs; with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files, or end it at a commit or branch instead of the working tree; an optional Break axis, where adversaries in detached worktrees at the reviewed commit try to break the change and a finding counts only when a rerun reproduces it."
+  changes: "No issue tracker: the spec comes from a path or the repo's docs; with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files, or end it at a commit or branch instead of the working tree; an optional Break axis, where adversaries in detached worktrees at the reviewed commit try to break the change and a finding counts only when a rerun reproduces it, and a reproduced one is always reported."
   adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/interrogate: the Break axis."
 ---
 
@@ -90,11 +90,11 @@ If the spec is missing, skip the Spec and Break sub-agents and note this in the 
 
 ### 5. Verify the Break findings
 
-When Break ran, rerun each finding's command in its adversary's worktree. Keep a finding when the rerun shows the failure and the failure breaks the spec, and merge findings that share a root cause. Drop the rest, keeping per adversary the count and the reason. Paste each kept finding's repro (the command, and any script or test it runs) into the report, then remove the adversaries' worktrees with `git worktree remove --force <tmp-dir>`: the repros left in them are already in the report.
+When Break ran, rerun each finding's command in its adversary's worktree. Keep every finding whose rerun shows the failure, and merge findings that share a root cause. When you find no spec line the failure breaks, keep the finding and label it "outside the spec": the caller decides what it is worth. Drop a finding only when the rerun didn't reproduce it, or when the output is what a spec line asks for; keep per adversary the count and the reason, with that line quoted. Paste each kept finding's repro (the command, and any script or test it runs) into the report, then remove the adversaries' worktrees with `git worktree remove --force <tmp-dir>`: the repros left in them are already in the report.
 
 ### 6. Aggregate
 
-Present the reports under `## Standards`, `## Spec`, and, when it ran, `## Break` headings, verbatim or lightly cleaned. Break lists its verified findings (command, output, the output the spec requires, the adversaries that found it, the repro), then a Dropped list. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why separate axes_).
+Present the reports under `## Standards`, `## Spec`, and, when it ran, `## Break` headings, verbatim or lightly cleaned. Break lists its verified findings (command, output, the output the spec requires or the "outside the spec" label, the adversaries that found it, the repro), then a Dropped list. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why separate axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 

@@ -48,7 +48,7 @@ Passages adapted from it, at the same commit:
 - `tdd`: keeping the red run as evidence (from `tdd`)
 - `code-validate`: the red check (from `tdd`); the live check (from `create-verification-skill`); the safety fact (from `blast-radius`)
 - `code-review`: the Break axis (from `interrogate`)
-- `implement-spec`: the safety fact in the Risk criterion (from `blast-radius`); never waiving a reproduced Break finding (from `interrogate`)
+- `implement-spec`: the safety fact in the Risk criterion (from `blast-radius`); the rule on reproduced failures (from `interrogate`), changed to judge them by consequence
 - `git-pr`: the "Safe because" line in `TEMPLATE.md` (from `blast-radius`)
 
 ```
