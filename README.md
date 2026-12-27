@@ -64,8 +64,11 @@ Merging, approving, marking a draft ready, force pushes, popping or dropping a s
 | Optional | `git-worktree` | creates a worktree to run `/workflow` in; you invoke it (see Usage) | local |
 | Optional | `create-verification-skill` | generates the repo's `verify-<app>` skill, which `code-validate` drives for the live check; you invoke it (see Usage) | pstack, fork |
 | Optional | `maintain-verification-skill` | audits a `verify-<app>` skill against the app and ships proven corrections; you invoke it (see Usage) | pstack, fork |
+| Optional | `research` | has a background agent answer a question from primary sources and save the findings as a Markdown file | Matt Pocock, unchanged |
+| Optional | `retro` | looks back on a session and suggests improvements to the agent's environment; you invoke it | Matt Pocock, fork |
+| Optional | `correct` | finds the mistakes agents repeat in a repo and makes each one impossible, or adds a check that catches it; you invoke it | pstack, unchanged |
 
-The Matt Pocock forks drop the upstream coupling to an issue tracker: specs and tickets live as files, under `docs/specs/<slug>/` unless the caller names another folder. The pstack forks verify deterministic flows (scripts, mock stubs, a scenario matrix) instead of user journeys. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
+The Matt Pocock forks drop the upstream coupling to an issue tracker: specs and tickets live as files, under `docs/specs/<slug>/` unless the caller names another folder. The two verification skills, forked from pstack, verify deterministic flows (scripts, mock stubs, a scenario matrix) instead of user journeys. Each fork records its upstream commit and its changes in the `metadata` field of its `SKILL.md`. Some skills also carry passages adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack), recorded under `metadata.adapted`.
 
 ## Install
 
