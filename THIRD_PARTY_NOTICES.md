@@ -9,7 +9,7 @@ Parts of this repository derive from the MIT-licensed work below, in two ways, b
 
 Source: https://github.com/mattpocock/skills
 
-Skills derived from it: `grill-with-docs`, `grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement-spec`, `tdd`, `codebase-design`, `code-review`, `research`, `retro`.
+Skills derived from it: `grill-with-docs`, `grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement-spec`, `tdd`, `codebase-design`, `code-review`, `research`, `retro`, `writing-for-agents`.
 
 ```
 MIT License
