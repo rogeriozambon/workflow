@@ -11,7 +11,7 @@ metadata:
 
 The engineer plans and decides; the agent branches, implements, reviews, and reports. Every run takes the same steps, each sized to the work.
 
-Invoking this workflow is the engineer's request for every subagent its steps and skills call for: the one that breaks the spec, implementers, reviewers, Break adversaries, and the evaluator. Start them without asking. A review or Break done by the agent that wrote the code doesn't count as one.
+Invoking this workflow is the engineer's request for every subagent its steps and skills call for: the one that breaks the spec, implementers, reviewers, Break adversaries, and the evaluator. Start them without asking. A review or Break done by the agent that wrote the code doesn't count as one. When the harness supports one-shot timers cancelled on a subagent's reply, set one (3 to 5 minutes) for each subagent you start; if it fires while the subagent is still stalled with no progress, kill it and start a fresh one.
 
 ## Definition of done
 
