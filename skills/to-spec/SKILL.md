@@ -3,7 +3,7 @@ name: to-spec
 description: "Turn the current conversation into a spec and save it to the repository: no interview, just synthesis of what you've already discussed."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/to-spec"
-  changes: "Saves to a folder the caller names, docs/specs/<slug>/ by default, instead of publishing to an issue tracker; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; the shape and seams question is the only question; user stories sized to the change; Testing Decisions lists the agreed seams and marks the project-wide decisions."
+  changes: "Saves to a folder the caller names, docs/specs/<slug>/ by default, instead of publishing to an issue tracker; model-invocable so /workflow can call it; uses GLOSSARY.md only if it exists; the shape and seams question is the only question; user stories sized to the change; Testing Decisions lists the agreed seams and marks the project-wide decisions; each test case is checked against the testing rules before saving."
   adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/architect: the shapes step, sketching two and picking one before the seams."
 ---
 
@@ -20,6 +20,8 @@ This skill takes the current conversation context and codebase understanding and
 Check with the user, in one question, that the shape and these seams match their expectations. This is the only question you ask; everything else is synthesis.
 
 4. Write the spec using the template below and save it as `spec.md` in the folder the caller names, or in `docs/specs/<slug>/` when none is named, where `<slug>` is the kebab-case name of the feature. Create the directory if needed; if the file already exists, ask before overwriting. Save only; don't publish it anywhere else.
+
+Before saving, hold every case under Testing Decisions against the rules beside it: each case must be provable with only what those rules let a test assert on. Where one isn't, fix the rule or the case.
 
 <spec-template>
 

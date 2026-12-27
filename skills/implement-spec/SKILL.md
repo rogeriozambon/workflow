@@ -57,7 +57,7 @@ The implementer, inline or a subagent, runs these in order. Run each skill named
 
 **Blocked ticket.** The tests stay red, a must-fix finding on spec adherence, objective, or risk stays unresolved, a seam is missing, or the evidence stays missing. One that bears only on code standards doesn't block: commit the ticket with it recorded as unresolved. Set its changes aside with `git stash push --include-untracked -m "blocked ticket <NN>" -- <the ticket's files>` and name the stash in the report, so the next ticket starts from the last commit. Skip the ticket and every ticket that depends on it, and continue with the rest of the frontier.
 
-**Spec contradiction.** A change that contradicts the spec or a ticket (the contract itself is in question) stops all work. Report it; the user decides which side is right.
+**Spec contradiction.** Two lines of the spec or its tickets that can't both hold, or a change that contradicts one of them, stop all work: the contract itself is in question. An open point is one the spec is silent on, not one it answers twice. Report the contradiction; the user decides which side is right.
 
 **Shared resources.** The engineer's own app or database may run beside the tickets. Confirm a dev-server port answers your own process before trusting it, and keep schema experiments off shared databases.
 
