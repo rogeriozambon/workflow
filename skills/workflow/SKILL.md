@@ -83,7 +83,8 @@ When `implement-spec` reports:
 
    | Score | Action |
    |---|---|
-   | spec adherence, objective, or risk fails | commits only |
+   | spec adherence, objective, or risk fails, on anything a change to this repo could fix | commits only |
+   | one of them fails, only on what waits for the engineer's decision | commits + push + draft MR/PR, with `git-pr`, its body opening with each decision to make and who loses what |
    | those three pass, code standards fails | commits + push, with `git-sync` |
    | all four pass | commits + push + draft MR/PR, with `git-pr` |
 

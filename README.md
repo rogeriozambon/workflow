@@ -13,7 +13,8 @@ Agent skills that take a software change from a topic to a draft merge request. 
 
 | Score | Action |
 |---|---|
-| spec adherence, objective, or risk fails | commits only |
+| spec adherence, objective, or risk fails, on anything a change to the repo could fix | commits only |
+| one of them fails, only on what waits for your decision | commits + push + draft MR/PR that opens with each decision to make |
 | those three pass, code standards fails | commits + push |
 | all four pass | commits + push + draft MR/PR |
 
