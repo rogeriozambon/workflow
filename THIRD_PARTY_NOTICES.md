@@ -9,7 +9,7 @@ Parts of this repository derive from the MIT-licensed work below, in two ways, b
 
 Source: https://github.com/mattpocock/skills
 
-Skills derived from it: `grill-with-docs`, `grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement-spec`, `tdd`, `codebase-design`, `code-review`.
+Skills derived from it: `grill-with-docs`, `grilling`, `domain-modeling`, `to-spec`, `to-tickets`, `implement-spec`, `tdd`, `codebase-design`, `code-review`, `research`, `retro`, `writing-for-agents`.
 
 ```
 MIT License
@@ -39,9 +39,9 @@ SOFTWARE.
 
 Source: https://github.com/cursor/plugins/tree/main/pstack
 
-Skills derived from it, at commit `7ec19946f5c1`: `create-verification-skill`, `maintain-verification-skill`.
+Skills derived from it: `create-verification-skill` and `maintain-verification-skill`, at commit `7ec19946f5c1`; `correct`, at commit `e5136d82418d`.
 
-Passages adapted from it, at the same commit:
+Passages adapted from it, at commit `7ec19946f5c1`:
 
 - `workflow`: the Restate step in Plan (from `in-your-own-words`); the Break step in Close (from `interrogate`)
 - `to-spec`: the shapes step (from `architect`)
