@@ -9,7 +9,7 @@ metadata:
 
 # Create a deterministic verification skill
 
-Generate `verify-<app>/` in the skills directory the target repo's harness reads (`.claude/skills/` in Claude Code), or extend it when the app already has one: scripts that drive each of the app's **flows** deterministically against mock stubs and prove their observable effects with captured **evidence**. Derive every name, path, stack and convention from the target repo; the examples below illustrate shape only.
+Generate `verify-<app>/` in the skills directory the target repo's harness reads (ask when unclear), or extend it when the app already has one: scripts that drive each of the app's **flows** deterministically against mock stubs and prove their observable effects with captured **evidence**. Derive every name, path, stack and convention from the target repo; the examples below illustrate shape only.
 
 **Interview the repo**: answer from the codebase, and bring the human only the [decisions](#decisions), the quirk confirmations, and what the code cannot tell.
 
