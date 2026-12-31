@@ -11,7 +11,7 @@ metadata:
 
 The engineer plans and decides; the agent branches, designs, implements, reviews, and reports. Every run takes the same steps, each sized to the work.
 
-Invoking this workflow is the engineer's request for every subagent its steps and skills call for: the one that breaks the design, implementers, reviewers, Break adversaries, and the evaluator. Start them without asking. A review or Break done by the agent that wrote the code doesn't count as one. When the harness supports one-shot timers cancelled on a subagent's reply, set one (3 to 5 minutes) for each subagent you start; if it fires while the subagent is still stalled with no progress, kill it and start a fresh one.
+Invoking this workflow is the engineer's request for every subagent its steps and skills call for: the one that breaks the design, implementers, reviewers, Break adversaries, and the evaluator. Start them without asking. A review or Break done by the agent that wrote the code doesn't count as one.
 
 ## Definition of done
 
@@ -71,7 +71,7 @@ From here to the end, take every step without asking. Where the design doc leave
 
 ## 4. Close
 
-A **fix round** in Close is the fix, one review of it by separate agents, and the corrections that review calls for. There is one after the Break and one after the first score, in place of the Slice unit's two; what still needs fixing then is unresolved.
+A **fix round** in Close is the fix, one review of it by separate agents, and the corrections that review calls for. There is one after the Break and one after the first score, in place of the Slice unit's two; what still needs fixing then is unresolved. It still follows the fix exception in `implement`'s Triage section; record any skipped review in the evidence log.
 
 When `implement` reports:
 
@@ -111,11 +111,11 @@ A design contradiction reported by `implement` and a rebase conflict in Close st
 base → tip · design doc path
 
 ## Slices           scope and ACs, status, commit, criteria met, notes (fix-forward, stashes)
-## Evidence         code-validate tables: per slice + closing run (with safety fact)
-## Findings         per slice: code-review summary line; fixed, waived (with justification), unresolved
-                    Break: verified findings with repro and fix commit, waived, unresolved,
-                    dropped (count and reasons)
-                    evaluator: each finding with its disposition
+## Evidence         per slice + closing run: code-validate tables (with safety fact), code-review summary lines, and Break repros
+## Findings         every finding, note, and Break candidate gets one row with:
+                    source (slice | Break | evaluator) | item | reproduced (yes | no | n/a) |
+                    disposition (fixed | waived | unresolved | dropped) |
+                    proof (ran | pointed | unproven) | ref (commit, justification, or drop reason)
 ## Agent decisions  open points of the design doc and the reading taken; any mid-run edit to the
                     design doc, with what it said before
 ## Score            each score: four criteria pass/fail with evidence; action taken
