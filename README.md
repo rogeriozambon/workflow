@@ -66,6 +66,10 @@ Copy the skills into your harness's skills directory:
 | Harness | Skills directory |
 |---|---|
 | Claude Code | `~/.claude/skills/` |
+| Codex | `~/.agents/skills/` (or `~/.codex/skills/`) |
+| Cursor | `~/.cursor/skills/` |
+| Antigravity | `~/.gemini/config/skills/` |
+| Pi | `~/.pi/agent/skills/` (or `~/.agents/skills/`) |
 | Hermes Agent | `~/.hermes/skills/` |
 
 ```bash
@@ -76,7 +80,7 @@ This overwrites skills with the same names, so back up the directory first.
 
 Requirements:
 
-- an agent harness that loads skills and runs subagents, such as Claude Code or Hermes Agent
+- an agent harness that loads skills and runs subagents, such as Claude Code, Codex, Cursor, Antigravity, Pi, or Hermes Agent
 - git 2.30 or later
 - `glab` (GitLab) or `gh` (GitHub), signed in, to open merge requests or pull requests
 
