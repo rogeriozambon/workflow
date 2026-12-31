@@ -3,7 +3,7 @@ name: tdd
 description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/tdd"
-  changes: "Stack-agnostic wording and pseudocode examples; seams agreed in the spec count as confirmed; the red step must fail for the right reason; codebase-design is consulted when available; an unconfirmed seam is reported when no user can confirm it; the red run is kept and reported as evidence."
+  changes: "Stack-agnostic wording and pseudocode examples; seams agreed in the design doc count as confirmed; reads docs/design-docs/ instead of GLOSSARY.md or ADRs; the red step must fail for the right reason; codebase-design is consulted when available; an unconfirmed seam is reported when no user can confirm it; the red run is kept and reported as evidence."
   adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/tdd: reporting the failing-before run as evidence."
 ---
 
@@ -13,7 +13,7 @@ TDD is the red → green loop. This skill is the reference that makes that loop 
 
 This skill is stack-agnostic. Examples are pseudocode; use the project's own language, test framework, and conventions. Before writing the first test, discover them from the codebase (existing tests, build/test config, CI) and follow them rather than introducing new ones.
 
-When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
+When exploring the codebase, read any relevant design docs under `docs/design-docs/` (if the folder exists) so tests and interfaces respect prior architectural decisions.
 
 ## What a good test is
 
@@ -25,7 +25,7 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals. What counts as a seam depends on the project: a function, a class, an HTTP endpoint, a CLI command, a message handler, a UI screen.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. If the spec already records seams agreed with the user (under Testing Decisions), use those and confirm only the ones it doesn't cover. No test is written at an unconfirmed seam. When no user can confirm a seam (for example, you run as a subagent), report it to whoever called you. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. If the design doc already records seams agreed with the user (under Testing Seams), use those and confirm only the ones it doesn't cover. No test is written at an unconfirmed seam. When no user can confirm a seam (for example, you run as a subagent), report it to whoever called you. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
 Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
 
@@ -34,7 +34,7 @@ When the shape of that interface is itself in question (how deep the module is, 
 ## Anti-patterns
 
 - **Implementation-coupled**: test doubles for internal collaborators, tests of private members, or verification through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
-- **Tautological**: the assertion recomputes the expected value the way the code does (`assert add(a, b) == a + b`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
+- **Tautological**: the assertion recomputes the expected value the way the code does (`assert add(a, b) == a + b`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the design doc.
 - **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
 
 ## Rules of the loop

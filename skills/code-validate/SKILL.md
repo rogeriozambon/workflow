@@ -1,6 +1,6 @@
 ---
 name: code-validate
-description: "Produce validation evidence for a change: discover how the repo verifies itself (build, tests, lint), run it, and prove each acceptance criterion with real output. Use before committing a ticket, before publishing a branch, or when asked to validate a change."
+description: "Produce validation evidence for a change: discover how the repo verifies itself (build, tests, lint), run it, and prove each acceptance criterion with real output. Use before committing a slice, before publishing a branch, or when asked to validate a change."
 metadata:
   adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/tdd: showing each criterion's check red; pstack/skills/create-verification-skill: the live check through a repo verification skill; pstack/skills/blast-radius: the safety fact of a whole branch."
 ---
@@ -20,8 +20,8 @@ Done when you hold the commands for the build, the tests, and lint, plus type ch
 
 ## 2. Run
 
-- **For a ticket**: the build, the tests relevant to the ticket, lint on its files, then each of its acceptance criteria.
-- **For a whole branch**: the build, the full test suite, lint, the acceptance criteria of every ticket, and the branch's **safety fact**.
+- **For a slice**: the build, the tests relevant to the slice, lint on its files, then each of its acceptance criteria.
+- **For a whole branch**: the build, the full test suite, lint, all acceptance criteria of the change, and the branch's **safety fact**.
 
 Prove each acceptance criterion with the evidence that shows it: a test, with its name and result, or a command run against the change, with its real output.
 

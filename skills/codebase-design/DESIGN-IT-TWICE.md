@@ -27,7 +27,7 @@ Each must produce a **radically different** interface for the deepened module. G
 - Design 3: "Optimise for the most common caller: make the default case trivial."
 - Design 4 (if applicable): "Design around ports & adapters for cross-seam dependencies."
 
-Include both [SKILL.md](SKILL.md) vocabulary and GLOSSARY.md vocabulary (if it exists) in the brief so each design names things consistently with the architecture language and the project's domain language.
+Include [SKILL.md](SKILL.md) vocabulary in the brief so each design names things consistently with the architecture language.
 
 Each design outputs:
 
