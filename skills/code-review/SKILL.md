@@ -1,19 +1,19 @@
 ---
 name: code-review
-description: "Review changes along two axes, Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating spec asked for?), plus Break on request (adversaries try to break the change, and only failures a rerun reproduces count). Reviews the uncommitted work by default, or the changes since a fixed point (commit, branch, tag, or merge-base), optionally limited to a list of files. Runs the reviews in parallel sub-agents and reports them side by side. Use when the user wants to review work-in-progress changes or a branch, asks to \"review since X\", or asks to break a change."
+description: "Review changes along two axes, Standards (does the code follow this repo's documented coding standards?) and Design (does the code match what the originating design doc asked for?), plus Break on request (adversaries try to break the change, and only failures a rerun reproduces count). Reviews the uncommitted work by default, or the changes since a fixed point (commit, branch, tag, or merge-base), optionally limited to a list of files. Runs the reviews in parallel sub-agents and reports them side by side. Use when the user wants to review work-in-progress changes or a branch, asks to \"review since X\", or asks to break a change."
 metadata:
   upstream: "mattpocock/skills@3e16bfae7f88 skills/engineering/code-review"
-  changes: "No issue tracker: the spec comes from a path or the repo's docs; with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files, or end it at a commit or branch instead of the working tree; an optional Break axis, where adversaries in detached worktrees at the reviewed commit try to break the change and a finding counts only when a rerun reproduces it, and a reproduced one is always reported."
+  changes: "No issue tracker: the Design axis reads a design doc from a path or docs/design-docs/ (no other fallback folders); with no fixed point given, reviews the uncommitted work (HEAD); a caller can limit the review to a list of files, or end it at a commit or branch instead of the working tree; an optional Break axis, where adversaries in detached worktrees at the reviewed commit try to break the change and a finding counts only when a rerun reproduces it, and a reproduced one is always reported."
   adapted: "cursor/plugins@7ec19946f5c1 pstack/skills/interrogate: the Break axis."
 ---
 
 Review of the changes since a fixed point, along these axes:
 
 - **Standards**: does the code conform to this repo's documented coding standards?
-- **Spec**: does the code faithfully implement the originating spec?
-- **Break**: does the change hold when adversaries try to break it against the spec? A finding counts only when a rerun reproduces it.
+- **Design**: does the code faithfully implement the originating design doc?
+- **Break**: does the change hold when adversaries try to break it against the design doc? A finding counts only when a rerun reproduces it.
 
-Standards and Spec run by default. Break runs only when the caller asks for it, and a caller can ask for Break alone.
+Standards and Design run by default. Break runs only when the caller asks for it, and a caller can ask for Break alone.
 
 Every axis runs in **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
@@ -31,13 +31,13 @@ When the caller passes a list of files, review only those: add them as a pathspe
 
 Before going further, confirm the fixed point and any end point resolve (`git rev-parse <ref>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside the parallel sub-agents.
 
-### 2. Identify the spec source
+### 2. Identify the design doc
 
-Look for the originating spec, in this order:
+Look for the originating design doc, in this order:
 
 1. A path the user passed as an argument.
-2. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-3. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** and **Break** sub-agents will skip and report "no spec available".
+2. A design doc under `docs/design-docs/` matching the branch name or feature.
+3. If nothing is found, ask the user where the design doc is. If they say there isn't one, the **Design** and **Break** sub-agents will skip and report "no design doc available".
 
 ### 3. Identify the standards sources
 
@@ -58,7 +58,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
 - **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
 - **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
+- **Speculative Generality**: abstraction, parameters, or hooks added for needs the design doc doesn't have. → delete it; inline back until a real need shows.
 - **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
@@ -73,28 +73,28 @@ Issue the sub-agent calls of every requested axis together, in the foreground, a
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
 
-**Spec sub-agent prompt** should include:
+**Design sub-agent prompt** should include:
 
 - The diff commands and the commit list from step 1.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- The path or fetched contents of the design doc.
+- The brief: "Report: (a) requirements the design doc asked for that are missing or partial; (b) behavior in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the design doc line for each finding. Under 400 words."
 
 **Break sub-agents**, two adversaries. Before spawning them, create one worktree per adversary at the exact commit under review, detached, in a temporary directory outside the checkout: `git worktree add --detach <tmp-dir> <sha>`, with `<sha>` the end point, or `HEAD`. When the review covers uncommitted changes, copy them into each worktree. When the harness offers more than one model, give the two adversaries different models: they find different failures. Each prompt should include:
 
 - The absolute path of its worktree, where it works and keeps its repros.
 - The diff commands and the commit list from step 1.
-- The absolute path or fetched contents of the spec: an uncommitted spec is not in the worktree.
-- The brief: "Break this change against the spec. Prove each finding with a run against the real code: a failing test, a repro script, or command output that shows the wrong behaviour. Work only in your worktree, and keep your repros there. Report only what you ran: for each finding, a title, the exact command, the output it printed, and the output the spec requires. No findings is a valid result."
+- The absolute path or fetched contents of the design doc (in case an uncommitted design doc is not in the worktree).
+- The brief: "Break this change against the design doc. Prove each finding with a run against the real code: a failing test, a repro script, or command output that shows the wrong behavior. Work only in your worktree, and keep your repros there. Report only what you ran: for each finding, a title, the exact command, the output it printed, and the output the design doc requires. No findings is a valid result."
 
-If the spec is missing, skip the Spec and Break sub-agents and note this in the final report.
+If the design doc is missing, skip the Design and Break sub-agents and note this in the final report.
 
 ### 5. Verify the Break findings
 
-When Break ran, rerun each finding's command in its adversary's worktree. Keep every finding whose rerun shows the failure, and merge findings that share a root cause. When you find no spec line the failure breaks, keep the finding and label it "outside the spec": the caller decides what it is worth. Drop a finding only when the rerun didn't reproduce it, or when the output is what a spec line asks for; keep per adversary the count and the reason, with that line quoted. Paste each kept finding's repro (the command, and any script or test it runs) into the report, then remove the adversaries' worktrees with `git worktree remove --force <tmp-dir>`: the repros left in them are already in the report.
+When Break ran, rerun each finding's command in its adversary's worktree. Keep every finding whose rerun shows the failure, and merge findings that share a root cause. When you find no design doc line the failure breaks, keep the finding and label it "outside the design doc": the caller decides what it is worth. Drop a finding only when the rerun didn't reproduce it, or when the output is what a design doc line asks for; keep per adversary the count and the reason, with that line quoted. Paste each kept finding's repro (the command, and any script or test it runs) into the report, then remove the adversaries' worktrees with `git worktree remove --force <tmp-dir>`: the repros left in them are already in the report.
 
 ### 6. Aggregate
 
-Present the reports under `## Standards`, `## Spec`, and, when it ran, `## Break` headings, verbatim or lightly cleaned. Break lists its verified findings (command, output, the output the spec requires or the "outside the spec" label, the adversaries that found it, the repro), then a Dropped list. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why separate axes_).
+Present the reports under `## Standards`, `## Design`, and, when it ran, `## Break` headings, verbatim or lightly cleaned. Break lists its verified findings (command, output, the output the design doc requires or the "outside the design doc" label, the adversaries that found it, the repro), then a Dropped list. Do **not** merge or rerank findings, because the axes are deliberately separate (see _Why separate axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
@@ -102,8 +102,8 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 A change can pass one axis and fail another:
 
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the spec asked but breaks the project's conventions → **Spec pass, Standards fail.**
-- Code that reads right against the spec and the standards but fails a run built to break it → **Standards and Spec pass, Break fail.**
+- Code that follows every standard but implements the wrong thing → **Standards pass, Design fail.**
+- Code that does exactly what the design doc asked but breaks the project's conventions → **Design pass, Standards fail.**
+- Code that reads right against the design doc and the standards but fails a run built to break it → **Standards and Design pass, Break fail.**
 
 Reporting them separately stops one axis from masking another.
